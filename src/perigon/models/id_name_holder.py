@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class IdNameHolder(BaseModel):
     """
-    Known journalist records matched to the article byline.
+    IdNameHolder
     """
 
     id: Optional[StrictStr] = Field(

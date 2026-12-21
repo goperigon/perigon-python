@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, StrictStr, field_validator
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
+from perigon.models.social_query_value import SocialQueryValue
+
 
 class SignalRedditQuery(BaseModel):
     """
@@ -30,7 +32,7 @@ class SignalRedditQuery(BaseModel):
     """
 
     version: StrictStr
-    query: StrictStr
+    query: Optional[SocialQueryValue] = None
     subreddit: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["version", "query", "subreddit"]
 
@@ -78,6 +80,11 @@ class SignalRedditQuery(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if query (nullable) is None
+        # and model_fields_set contains the field
+        if self.query is None and "query" in self.model_fields_set:
+            _dict["query"] = None
+
         # set to None if subreddit (nullable) is None
         # and model_fields_set contains the field
         if self.subreddit is None and "subreddit" in self.model_fields_set:

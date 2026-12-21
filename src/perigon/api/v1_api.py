@@ -33,12 +33,28 @@ from perigon.models.people_search_result import PeopleSearchResult
 from perigon.models.query_search_result import QuerySearchResult
 from perigon.models.signal_api_create_body import SignalApiCreateBody
 from perigon.models.signal_api_update_body import SignalApiUpdateBody
+from perigon.models.signal_event_sort_by import SignalEventSortBy
+from perigon.models.signal_newsletter_sort_by import SignalNewsletterSortBy
+from perigon.models.signal_sort_by import SignalSortBy
+from perigon.models.signal_summary_sort_by import SignalSummarySortBy
+from perigon.models.social_instagram_post_search_result import (
+    SocialInstagramPostSearchResult,
+)
 from perigon.models.social_linked_in_feed_result import SocialLinkedInFeedResult
 from perigon.models.social_linked_in_post_search_result import (
     SocialLinkedInPostSearchResult,
 )
+from perigon.models.social_podcast_episode_search_result import (
+    SocialPodcastEpisodeSearchResult,
+)
 from perigon.models.social_reddit_post_search_result import SocialRedditPostSearchResult
+from perigon.models.social_tik_tok_post_search_result import (
+    SocialTikTokPostSearchResult,
+)
 from perigon.models.social_x_post_search_result import SocialXPostSearchResult
+from perigon.models.social_youtube_video_search_result import (
+    SocialYoutubeVideoSearchResult,
+)
 from perigon.models.source_group_list_result import SourceGroupListResult
 from perigon.models.source_group_resolve_result import SourceGroupResolveResult
 from perigon.models.source_group_result import SourceGroupResult
@@ -80,6 +96,7 @@ PATH_GET_SOURCE_GROUP = "/v1/api/sourceGroups/{id}"
 PATH_GET_STORY_COUNTS = "/v1/stories/stats"
 PATH_GET_STORY_HISTORY = "/v1/stories/history"
 PATH_GET_WATCHLIST = "/v1/api/watchlists/{id}"
+PATH_GET_YOUTUBE_CHANNEL_VIDEOS = "/v1/social/youtube/channels/videos"
 PATH_LIST_CONTACT_POINTS = "/v1/api/contactPoints"
 PATH_LIST_MONITOR_EVENTS_API = "/v1/api/monitors/{uuid}/events"
 PATH_LIST_MONITOR_NEWSLETTERS_API = "/v1/api/monitors/{uuid}/newsletters"
@@ -92,16 +109,20 @@ PATH_RESOLVE_SOURCE_GROUPS = "/v1/api/sourceGroups/resolve"
 PATH_RESOLVE_WATCHLISTS = "/v1/api/watchlists/resolve"
 PATH_SEARCH_ARTICLES = "/v1/articles/all"
 PATH_SEARCH_COMPANIES = "/v1/companies/all"
+PATH_SEARCH_INSTAGRAM_POSTS = "/v1/social/instagram/posts"
 PATH_SEARCH_JOURNALISTS = "/v1/journalists/all"
 PATH_SEARCH_LINKEDIN_POSTS = "/v1/social/linkedin/posts"
 PATH_SEARCH_PEOPLE = "/v1/people/all"
+PATH_SEARCH_PODCAST_EPISODES = "/v1/social/podcasts/episodes"
 PATH_SEARCH_REDDIT_POSTS = "/v1/social/reddit/posts"
 PATH_SEARCH_SOURCES = "/v1/sources/all"
 PATH_SEARCH_STORIES = "/v1/stories/all"
 PATH_SEARCH_SUMMARIZER = "/v1/summarize"
+PATH_SEARCH_TIKTOK_POSTS = "/v1/social/tiktok/posts"
 PATH_SEARCH_TOPICS = "/v1/topics/all"
 PATH_SEARCH_WIKIPEDIA = "/v1/wikipedia/all"
 PATH_SEARCH_X_POSTS = "/v1/social/x/posts"
+PATH_SEARCH_YOUTUBE_VIDEOS = "/v1/social/youtube/videos"
 PATH_UPDATE_CONTACT_POINT = "/v1/api/contactPoints/{uuid}"
 PATH_UPDATE_MONITOR_API = "/v1/api/monitors/{uuid}"
 PATH_UPDATE_SOURCE_GROUP = "/v1/api/sourceGroups/{id}"
@@ -192,7 +213,7 @@ class V1Api:
     # ----------------- activate_monitor_api (sync) ----------------- #
     def activate_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Activate a monitor, starting its processing pipeline.
+        Activate an AI monitor by UUID to begin or resume evaluating incoming content against its monitoring criteria. The response returns the monitor&#39;s lifecycle status and configured objective, queries, and delivery settings.
 
         Args:
             uuid (UUID): UUID of the monitor to activate. (required)
@@ -217,7 +238,7 @@ class V1Api:
     # ----------------- archive_monitor_api (sync) ----------------- #
     def archive_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Archive a monitor. Archived monitors are excluded from list results by default.
+        Archive an AI monitor by UUID to retire it from active processing and default monitor listings. The response returns the monitor record, including its lifecycle status, monitoring objective, and settings when available.
 
         Args:
             uuid (UUID): UUID of the monitor to archive. (required)
@@ -244,7 +265,7 @@ class V1Api:
         self, contact_point_request_body: ContactPointRequestBody
     ) -> ContactPointResult:
         """
-        Create a new contact point under the organization associated with the API key. Only WEBHOOK contact points can be created via the API.
+        Register a webhook destination to receive notifications from AI monitors at your own server. Supply a name and webhook URL, and retrieve the contact point ID, delivery configuration, and verification status when available.
 
         Args:
             contact_point_request_body (ContactPointRequestBody): Parameter contact_point_request_body (required)
@@ -273,7 +294,7 @@ class V1Api:
         self, signal_api_create_body: SignalApiCreateBody
     ) -> MonitorResult:
         """
-        Create a new AI monitor. Only AI_SIGNAL type is supported; status is required and accepts ACTIVE or DRAFT.
+        Create an AI monitor to track events, mentions, or topics across news and social channels. Define the objective, extraction schema, content queries, schedule, and delivery destinations, and get the monitor&#39;s configuration.
 
         Args:
             signal_api_create_body (SignalApiCreateBody): Parameter signal_api_create_body (required)
@@ -302,7 +323,7 @@ class V1Api:
         self, create_source_group_params: CreateSourceGroupParams
     ) -> SourceGroupResult:
         """
-        Create a new source group under the organization associated with the API key.
+        Create a named collection of publisher domains for reuse in news queries and AI monitors. Supply the domains and an optional display name and description, and receive the resulting source group record with its identifier.
 
         Args:
             create_source_group_params (CreateSourceGroupParams): Parameter create_source_group_params (required)
@@ -331,7 +352,7 @@ class V1Api:
         self, create_watchlist_params: CreateWatchlistParams
     ) -> WatchlistResult:
         """
-        Create a new watchlist under the organization associated with the API key. A watchlist can contain up to 100 combined people and companies.
+        Create a reusable watchlist of people and companies for tracking mentions in news and social content. Define entity names, identifiers, aliases, and channel-specific queries, and receive the resulting watchlist record.
 
         Args:
             create_watchlist_params (CreateWatchlistParams): Parameter create_watchlist_params (required)
@@ -358,7 +379,7 @@ class V1Api:
     # ----------------- delete_contact_point (sync) ----------------- #
     def delete_contact_point(self, uuid: UUID) -> ContactPointResult:
         """
-        Delete a contact point owned by the organization associated with the API key. Contact points with historical notifications are archived rather than hard-deleted.
+        Remove a monitor notification destination from your organization using its UUID. Contact points with notification history are archived rather than deleted, and the response returns the associated contact point record.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -383,7 +404,7 @@ class V1Api:
     # ----------------- delete_source_group (sync) ----------------- #
     def delete_source_group(self, id: int) -> SourceGroupResult:
         """
-        Delete a source group owned by the organization associated with the API key.
+        Delete a source group by its numeric ID to retire a publisher collection that is no longer needed. The response returns the associated group record, including its name, included domains, and visibility when available.
 
         Args:
             id (int): Parameter id (required)
@@ -408,7 +429,7 @@ class V1Api:
     # ----------------- delete_watchlist (sync) ----------------- #
     def delete_watchlist(self, id: int) -> WatchlistResult:
         """
-        Delete a watchlist owned by the organization associated with the API key. A watchlist cannot be deleted if it is attached to active monitors.
+        Delete a watchlist by numeric ID to retire a collection of people and companies that is no longer needed. The associated watchlist record is returned; deletion is blocked while the list is attached to active monitors.
 
         Args:
             id (int): Parameter id (required)
@@ -433,7 +454,7 @@ class V1Api:
     # ----------------- get_contact_point (sync) ----------------- #
     def get_contact_point(self, uuid: UUID) -> ContactPointResult:
         """
-        Retrieve a contact point by UUID. Only returns contact points owned by the organization associated with the API key. FASTN contact points are not accessible via this endpoint.
+        Retrieve a specific monitor notification destination by UUID to inspect its current configuration. Access its name, channel type, status, verification details, and applicable email or webhook settings when available.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -458,7 +479,7 @@ class V1Api:
     # ----------------- get_journalist_by_id (sync) ----------------- #
     def get_journalist_by_id(self, id: str) -> Journalist:
         """
-        Find additional details on a journalist by using the journalist ID found in an article response object.
+        Retrieve a journalist profile by ID to enrich article bylines or inspect an author&#39;s reporting activity. Access professional details, frequently covered topics, publishers, posting frequency, and contact data when available.
 
         Args:
             id (str): Parameter id (required)
@@ -483,7 +504,7 @@ class V1Api:
     # ----------------- get_limits (sync) ----------------- #
     def get_limits(self, api_keys: Optional[List[str]] = None) -> LimitsResult:
         """
-        Returns the authenticated account&#39;s current API usage and the limits that apply to it: the number of requests made in the current tracking period, the request limit, the per-second rate limit, and when the counter resets.  Optionally, pass one or more API keys via the &#x60;apiKeys&#x60; parameter to check their status. For each supplied key the response reports whether it is &#x60;valid&#x60; (exists and belongs to your account), &#x60;enabled&#x60; (a disabled key is &#39;off&#39;), and whether its &#x60;subscription&#x60; is active.  This endpoint is authenticated with your API key but is quota-exempt: calling it does **not** count against your monthly request quota and is not subject to rate limiting. It is intended for liveness/health probes and external dashboards that need to check whether an API key and subscription are active without consuming usage.
+        Retrieve account usage, credit balances, allowances, and API key status. Access credit rates, active monitor counts, daily monitor consumption, projected credit exhaustion, and subscription details when available.
 
         Args:
             api_keys (Optional[List[str]]): Optional list of API keys whose validity and status should be checked. Each key is reported as valid only if it exists and belongs to your account.
@@ -509,7 +530,7 @@ class V1Api:
         self, url: str, type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialLinkedInFeedResult:
         """
-        Get the recent posts of a LinkedIn company page, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Retrieve posts from a specific LinkedIn company page using its URL, with optional article or document filters. Access post text, publication timestamps, author details, and reaction, comment, and share counts when available.
 
         Args:
             url (str): LinkedIn company page URL, e.g. `https://www.linkedin.com/company/microsoft`. (required)
@@ -542,7 +563,7 @@ class V1Api:
         self, url: str, type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialLinkedInFeedResult:
         """
-        Get the recent posts, comments or reactions of a LinkedIn member, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Retrieve activity from a specific LinkedIn member using their profile URL, selecting posts, comments, or reactions. Access activity text, related posts, author details, timestamps, and engagement counts when available.
 
         Args:
             url (str): LinkedIn profile URL, e.g. `https://www.linkedin.com/in/williamhgates`. (required)
@@ -573,7 +594,7 @@ class V1Api:
     # ----------------- get_monitor_api (sync) ----------------- #
     def get_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Retrieve a monitor by UUID for the organization associated with the API key.
+        Retrieve an AI monitor by UUID to inspect what it tracks and how it is configured. Access its current status, monitoring objective, extraction schema, content queries, schedule, watchlist, and notification destinations.
 
         Args:
             uuid (UUID): UUID of the monitor to retrieve. (required)
@@ -598,7 +619,7 @@ class V1Api:
     # ----------------- get_source_group (sync) ----------------- #
     def get_source_group(self, id: int) -> SourceGroupResult:
         """
-        Retrieve a source group by ID. Only returns source groups owned by the organization associated with the API key.
+        Retrieve a source group by its numeric ID to inspect the publishers included in a reusable collection. Access its name, display name, description, domain list, visibility, and creation and update dates when available.
 
         Args:
             id (int): Parameter id (required)
@@ -666,11 +687,11 @@ class V1Api:
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
-        Count matching stories by their creation time. Results can be grouped by hour, day, week, or month and filtered by supported story attributes.
+        Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
-            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. (required)
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;
+            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range. (required)
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -687,7 +708,7 @@ class V1Api:
             source (Optional[List[str]]): String Array. Filter stories that contain articles from specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com). A story will match if it contains at least one article from any of the specified sources. Multiple values create an OR filter.
             source_group (Optional[List[str]]): String Array. Filter stories that contain articles from publishers in Perigon's curated bundles (e.g., top100, top25crypto). A story will match if it contains at least one article from any publisher in the specified bundles. Multiple values create an OR filter.
             min_unique_sources (Optional[int]): Integer. Specifies the minimum number of unique sources required for a story to appear in results. Higher values return more significant stories covered by multiple publications. Default is 3.
-            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to unique articles (uniqueSources / uniqueCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
+            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to total articles including reprints (uniqueSourcesCount / totalCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
             person_wikidata_id (Optional[List[str]]): String Array. Filter stories by Wikidata IDs of top mentioned people. Returns stories where these individuals appear prominently. Refer to the /people endpoint for a complete list of tracked individuals.
             person_name (Optional[str]): String. Filter stories by exact name matches of top mentioned people. Does not support Boolean or complex logic. For available person entities, consult the /people endpoint.
             company_id (Optional[List[str]]): String Array. Filter stories by identifiers of top mentioned companies. Returns stories where these companies appear prominently. For a complete list of tracked companies, refer to the /companies endpoint.
@@ -820,7 +841,7 @@ class V1Api:
         changelog_exists: Optional[bool] = None,
     ) -> StoryHistoryResult:
         """
-        Retrieve previous generated versions of stories and their evolving summaries, key points, questions, and changelogs.
+        Retrieve past versions of news stories by cluster ID and date range to examine how coverage has evolved. Access timestamped summaries, key points, questions and answers, and recorded changes between versions when available.
 
         Args:
             cluster_id (Optional[List[str]]): Filter history records by story cluster ID. Multiple values are combined with OR.
@@ -863,7 +884,7 @@ class V1Api:
     # ----------------- get_watchlist (sync) ----------------- #
     def get_watchlist(self, id: int) -> WatchlistResult:
         """
-        Retrieve a watchlist by ID. Only returns watchlists owned by the organization associated with the API key.
+        Retrieve a watchlist by numeric ID to inspect the people and companies it contains. Access its name, description, visibility, entity identifiers, aliases, and configured search queries across news and social channels.
 
         Args:
             id (int): Parameter id (required)
@@ -885,6 +906,46 @@ class V1Api:
         resp.raise_for_status()
         return WatchlistResult.model_validate(resp.json())
 
+    # ----------------- get_youtube_channel_videos (sync) ----------------- #
+    def get_youtube_channel_videos(
+        self,
+        handle: Optional[str] = None,
+        channel_id: Optional[str] = None,
+        sort: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> SocialYoutubeVideoSearchResult:
+        """
+        Retrieve videos from a specific YouTube channel using its handle or channel ID, ordered by recency or popularity. Access titles, descriptions, publication dates, durations, and channel and engagement data when available.
+
+        Args:
+            handle (Optional[str]): YouTube channel handle (with or without `@`, e.g. `ThePatMcAfeeShow`). Required unless `channelId` is provided.
+            channel_id (Optional[str]): YouTube channel ID (e.g. `UC-9-kyTW8ZkZNDHQJ6FgpwQ`). Required unless `handle` is provided.
+            sort (Optional[str]): Sort order of the channel's videos. Defaults to `LATEST`.
+                Allowed values: &#39;LATEST&#39;, &#39;POPULAR&#39;
+            cursor (Optional[str]): `nextCursor` from the previous page.
+
+        Returns:
+            SocialYoutubeVideoSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_GET_YOUTUBE_CHANNEL_VIDEOS
+
+        # --- build query dict on the fly ---
+        params: Dict[str, Any] = {}
+        if handle is not None:
+            params["handle"] = handle
+        if channel_id is not None:
+            params["channelId"] = channel_id
+        if sort is not None:
+            params["sort"] = sort
+        if cursor is not None:
+            params["cursor"] = cursor
+        params = _normalise_query(params)
+
+        resp = self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialYoutubeVideoSearchResult.model_validate(resp.json())
+
     # ----------------- list_contact_points (sync) ----------------- #
     def list_contact_points(
         self,
@@ -897,7 +958,7 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> ContactPointListResult:
         """
-        List contact points owned by the organization associated with the API key. Supports filtering by status and type. FASTN contact points are excluded from results.
+        List your organization&#39;s notification destinations for AI monitors, with filters for channel type and status. Retrieve contact point IDs, names, delivery settings, current statuses, and verification details when available.
 
         Args:
             sort_by (ContactPointSortBy): Parameter sort_by (required)
@@ -944,7 +1005,7 @@ class V1Api:
     def list_monitor_events_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalEventSortBy,
         sort_order: str,
         event_type: Optional[str] = None,
         var_from: Optional[datetime] = None,
@@ -954,11 +1015,11 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> MonitorEventListResult:
         """
-        List structured events emitted by a monitor. Events represent individual matches detected by the monitor (e.g. a news article matching the monitor&#39;s criteria) and are produced asynchronously as new content is ingested.
+        Retrieve individual matches generated by an AI monitor, with filters for event type and creation date. Results may include custom structured data, summaries, matched entities, related articles, and enrichment status.
 
         Args:
             uuid (UUID): UUID of the monitor whose events to retrieve. (required)
-            sort_by (str): Required field used to sort events. Accepts createdAt, updatedAt, or eventDate. (required)
+            sort_by (SignalEventSortBy): Required field used to sort events. Accepts createdAt, updatedAt, or eventDate. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             event_type (Optional[str]): Filter for events with this exact event type.
@@ -1006,7 +1067,7 @@ class V1Api:
     def list_monitor_newsletters_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalNewsletterSortBy,
         sort_order: str,
         title: Optional[str] = None,
         var_from: Optional[datetime] = None,
@@ -1016,11 +1077,11 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> MonitorNewsletterListResult:
         """
-        List newsletters generated for a monitor. Newsletters bundle a monitor&#39;s recent events into a human-readable digest and are produced on the monitor&#39;s configured schedule.
+        Retrieve newsletters generated for an AI monitor, with filters for title and creation date. Access briefing content, creation and update timestamps, and associated article, story, and X post records when available.
 
         Args:
             uuid (UUID): UUID of the monitor whose newsletters to retrieve. (required)
-            sort_by (str): Required field used to sort newsletters. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalNewsletterSortBy): Required field used to sort newsletters. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             title (Optional[str]): Filter by newsletter title using a case-insensitive partial match.
@@ -1068,7 +1129,7 @@ class V1Api:
     def list_monitor_summaries_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalSummarySortBy,
         sort_order: str,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
@@ -1077,11 +1138,11 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> MonitorSummaryListResult:
         """
-        List AI-generated summaries produced for a monitor as matching content is processed.
+        Retrieve AI-generated summaries of content matched by a specific monitor, with filters for creation dates. Sort summaries by creation or update time and access their text and corresponding timestamps when available.
 
         Args:
             uuid (UUID): UUID of the monitor whose summaries to retrieve. (required)
-            sort_by (str): Required field used to sort summaries. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalSummarySortBy): Required field used to sort summaries. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             var_from (Optional[datetime]): Filter for summaries created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
@@ -1125,7 +1186,7 @@ class V1Api:
     # ----------------- list_monitors_api (sync) ----------------- #
     def list_monitors_api(
         self,
-        sort_by: str,
+        sort_by: SignalSortBy,
         sort_order: str,
         uuid: Optional[List[UUID]] = None,
         name: Optional[str] = None,
@@ -1136,10 +1197,10 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> MonitorListResult:
         """
-        List AI monitors for the organization associated with the API key. Excludes archived monitors by default. Use the status parameter to filter.
+        Browse your organization&#39;s AI monitors by name, ID, lifecycle status, or classification type. Retrieve monitoring objectives, news and social queries, extraction schemas, schedules, and delivery destinations when configured.
 
         Args:
-            sort_by (str): Required field used to sort monitors. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalSortBy): Required field used to sort monitors. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             uuid (Optional[List[UUID]]): Filter by one or more monitor UUIDs. Multiple values are combined with OR.
@@ -1197,7 +1258,7 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> SourceGroupListResult:
         """
-        List source groups owned by the organization associated with the API key, as well as publicly visible source groups. Supports filtering by name and domain.
+        Browse available source groups by name or publisher domain to discover reusable collections for news searches. Retrieve group identifiers, display names, descriptions, included domains, and visibility when available.
 
         Args:
             sort_by (SourceGroupSortBy): Parameter sort_by (required)
@@ -1249,7 +1310,7 @@ class V1Api:
         nulls: Optional[str] = None,
     ) -> WatchlistListResult:
         """
-        List watchlists owned by the organization associated with the API key, as well as publicly visible watchlists. Supports filtering by name.
+        Browse available watchlists by name to discover reusable collections of people and companies. Retrieve watchlist IDs, display names, entity identifiers, aliases, and channel-specific search queries when configured.
 
         Args:
             sort_by (WatchlistSortBy): Parameter sort_by (required)
@@ -1290,7 +1351,7 @@ class V1Api:
     # ----------------- pause_monitor_api (sync) ----------------- #
     def pause_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Pause a monitor, stopping its processing pipeline.
+        Pause an AI monitor by UUID to suspend monitoring without discarding its configuration. The response returns the monitor record, including its status and monitoring criteria, so you can resume it via the activation endpoint.
 
         Args:
             uuid (UUID): UUID of the monitor to pause. (required)
@@ -1317,7 +1378,7 @@ class V1Api:
         self, name: Optional[List[str]] = None
     ) -> SourceGroupResolveResult:
         """
-        Resolve source groups by name. For each name, returns the organization&#39;s private source group if one exists, otherwise falls back to the matching public source group.
+        Resolve source group names into their associated publisher collections without browsing the full directory. Retrieve matching group IDs, domain lists, descriptions, and display names, with private groups taking precedence.
 
         Args:
             name (Optional[List[str]]): Source group names to resolve (max 100)
@@ -1343,7 +1404,7 @@ class V1Api:
         self, name: Optional[List[str]] = None
     ) -> WatchlistResolveResult:
         """
-        Resolve watchlists by name. For each name, returns the organization&#39;s private watchlist if one exists, otherwise falls back to the matching public watchlist.
+        Resolve watchlist names into their associated collections of people and companies in a single request. Retrieve matching IDs, entity details, aliases, and channel-specific queries, with private watchlists taking precedence.
 
         Args:
             name (Optional[List[str]]): Watchlist names to resolve (max 100)
@@ -1466,7 +1527,7 @@ class V1Api:
         highlight_q: Optional[str] = None,
     ) -> QuerySearchResult:
         """
-        Search and filter all news articles available via the Perigon API. The result includes a list of individual articles that were matched to your specific criteria.
+        Search individual news articles by keyword, source, date, topic, entity, or location. Retrieve content, URLs, summaries, sentiment, people, companies, and other enriched data. Availability varies by source and plan.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering articles based on their title, description, and content. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -1796,7 +1857,7 @@ class V1Api:
         page: Optional[int] = None,
     ) -> CompanySearchResult:
         """
-        Browse or search for companies Perigon tracks using name, domain, ticker symbol, industry, and more. Supports Boolean search logic and filtering by metadata such as country, exchange, employee count, and IPO date.
+        Search companies by name, domain, or stock ticker and filter by industry, country, or employee count. Retrieve company IDs, business profiles, leadership, revenue, industry codes, and stock listings when available.
 
         Args:
             id (Optional[List[str]]): String Array. Filter by unique company identifiers. Multiple values create an OR filter.
@@ -1862,6 +1923,88 @@ class V1Api:
         resp.raise_for_status()
         return CompanySearchResult.model_validate(resp.json())
 
+    # ----------------- search_instagram_posts (sync) ----------------- #
+    def search_instagram_posts(
+        self,
+        match_mode: str,
+        sort: str,
+        keywords: Optional[List[str]] = None,
+        handles: Optional[List[str]] = None,
+        exclude_handles: Optional[List[str]] = None,
+        language: Optional[str] = None,
+        country: Optional[str] = None,
+        search_fields: Optional[List[str]] = None,
+        exclude_keywords: Optional[List[str]] = None,
+        exclude_link_only_matches: Optional[bool] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        offset: Optional[int] = None,
+        limit: Optional[int] = None,
+    ) -> SocialInstagramPostSearchResult:
+        """
+        Search Instagram posts and Reels across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching posts with creator details, text excerpts, and engagement metrics when available.
+
+        Args:
+            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
+            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
+            keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+            exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
+            language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+            country (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+            search_fields (Optional[List[str]]): Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+                Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
+            exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+            exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
+            to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
+            offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
+            limit (Optional[int]): Maximum number of posts to return.
+
+        Returns:
+            SocialInstagramPostSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_INSTAGRAM_POSTS
+
+        # --- build query dict on the fly ---
+        params: Dict[str, Any] = {}
+        if keywords is not None:
+            params["keywords"] = keywords
+        if match_mode is not None:
+            params["matchMode"] = match_mode
+        if handles is not None:
+            params["handles"] = handles
+        if exclude_handles is not None:
+            params["excludeHandles"] = exclude_handles
+        if language is not None:
+            params["language"] = language
+        if country is not None:
+            params["country"] = country
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if exclude_keywords is not None:
+            params["excludeKeywords"] = exclude_keywords
+        if exclude_link_only_matches is not None:
+            params["excludeLinkOnlyMatches"] = exclude_link_only_matches
+        if sort is not None:
+            params["sort"] = sort
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if offset is not None:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        params = _normalise_query(params)
+
+        resp = self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialInstagramPostSearchResult.model_validate(resp.json())
+
     # ----------------- search_journalists (sync) ----------------- #
     def search_journalists(
         self,
@@ -1889,7 +2032,7 @@ class V1Api:
         show_num_results: Optional[bool] = None,
     ) -> JournalistSearchResult:
         """
-        Search journalists using broad search attributes. Our database contains over 230,000 journalists from around the world and is refreshed frequently.
+        Discover journalists by name, publication, coverage topic, location, or publishing activity. Retrieve journalist IDs, professional profiles, coverage statistics, social links, and email addresses where available.
 
         Args:
             id (Optional[List[str]]): String Array. Filter by unique journalist identifiers. Multiple values create an OR filter to find journalists matching any of the specified IDs.
@@ -1984,7 +2127,7 @@ class V1Api:
         page: Optional[int] = None,
     ) -> SocialLinkedInPostSearchResult:
         """
-        Search public LinkedIn posts by keyword. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search LinkedIn posts by keyword, with filters for publication period, content type, and author title. Sort by relevance or recency and retrieve post text, author profiles, publication dates, and engagement metrics.
 
         Args:
             q (str): Search keywords. (required)
@@ -2034,7 +2177,7 @@ class V1Api:
         size: Optional[int] = None,
     ) -> PeopleSearchResult:
         """
-        Search and retrieve additional information on known persons that exist within Perigon&#39;s entity database and as referenced in any article response object. Our database contains over 650,000 people from around the world and is refreshed frequently. People data is derived from Wikidata and includes a wikidataId field that can be used to lookup even more information on Wikidata&#39;s website.
+        Search people by name, occupation, or Wikidata ID to identify individuals referenced in news coverage. Retrieve biographical profiles, aliases, occupations, positions, and identifiers for entity-based news searches.
 
         Args:
             name (Optional[str]): String. Search by person's name. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -2070,6 +2213,79 @@ class V1Api:
         resp.raise_for_status()
         return PeopleSearchResult.model_validate(resp.json())
 
+    # ----------------- search_podcast_episodes (sync) ----------------- #
+    def search_podcast_episodes(
+        self,
+        q: str,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        language: Optional[str] = None,
+        podcast_ids: Optional[List[str]] = None,
+        category_ids: Optional[List[str]] = None,
+        min_duration_sec: Optional[int] = None,
+        search_fields: Optional[List[str]] = None,
+        has_guests: Optional[bool] = None,
+        has_sponsors: Optional[bool] = None,
+        sort: Optional[str] = None,
+        page: Optional[int] = None,
+    ) -> SocialPodcastEpisodeSearchResult:
+        """
+        Search podcast episodes across spoken transcripts, titles, and descriptions, with filters for dates, language, or guest presence. Retrieve episode summaries, matching excerpts, hosts, guests, and audio links when available.
+
+        Args:
+            q (str): Search query over episode transcripts, titles and descriptions. Supports `AND`, `OR`, `NOT`, quoted phrases, proximity (`\"solar energy\"~5`) and trailing wildcards (`energ*`). At most 50 terms. (required)
+            var_from (Optional[datetime]): Only episodes published at or after this time, in ISO 8601 format.
+            to (Optional[datetime]): Only episodes published before this time, in ISO 8601 format.
+            language (Optional[str]): Podcast language as an ISO 639-1 code, for example `en`.
+            podcast_ids (Optional[List[str]]): Only episodes of these podcasts, by podcast ID.
+            category_ids (Optional[List[str]]): Only episodes in these categories, by category ID.
+            min_duration_sec (Optional[int]): Minimum episode duration, in seconds.
+            search_fields (Optional[List[str]]): Fields to search (`TRANSCRIPTION`, `TITLE`, `DESCRIPTION`). Defaults to all fields.
+                Allowed values: &#39;TRANSCRIPTION&#39;, &#39;TITLE&#39;, &#39;DESCRIPTION&#39;
+            has_guests (Optional[bool]): Filter by guest presence: `true` for episodes with guests, `false` for solo/host-only episodes. Omit for all.
+            has_sponsors (Optional[bool]): Filter by sponsor presence: `true` for sponsored episodes, `false` for unsponsored episodes. Omit for all.
+            sort (Optional[str]): Sort order of the results. Defaults to `POSTED_AT`, newest first.
+                Allowed values: &#39;POSTED_AT&#39;, &#39;RELEVANCE&#39;
+            page (Optional[int]): `nextPage` from the previous page. Starts at 1.
+
+        Returns:
+            SocialPodcastEpisodeSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_PODCAST_EPISODES
+
+        # --- build query dict on the fly ---
+        params: Dict[str, Any] = {}
+        if q is not None:
+            params["q"] = q
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if language is not None:
+            params["language"] = language
+        if podcast_ids is not None:
+            params["podcastIds"] = podcast_ids
+        if category_ids is not None:
+            params["categoryIds"] = category_ids
+        if min_duration_sec is not None:
+            params["minDurationSec"] = min_duration_sec
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if has_guests is not None:
+            params["hasGuests"] = has_guests
+        if has_sponsors is not None:
+            params["hasSponsors"] = has_sponsors
+        if sort is not None:
+            params["sort"] = sort
+        if page is not None:
+            params["page"] = page
+        params = _normalise_query(params)
+
+        resp = self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialPodcastEpisodeSearchResult.model_validate(resp.json())
+
     # ----------------- search_reddit_posts (sync) ----------------- #
     def search_reddit_posts(
         self,
@@ -2080,7 +2296,7 @@ class V1Api:
         cursor: Optional[str] = None,
     ) -> SocialRedditPostSearchResult:
         """
-        Search Reddit posts, optionally within a single subreddit. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search Reddit posts by keyword across communities or within a subreddit, with sorting by relevance, recency, or popularity. Retrieve post text, authors, community details, scores, and engagement counts when available.
 
         Args:
             q (str): Search query. (required)
@@ -2144,7 +2360,7 @@ class V1Api:
         show_num_results: Optional[bool] = None,
     ) -> SourceSearchResult:
         """
-        Search and filter the 200,000+ media sources available via the Perigon API. The result includes a list of individual media sources that were matched to your specific criteria.
+        Search news media sources by name, domain, coverage topic, location, or audience size. Retrieve source profiles with publishing activity, traffic estimates, coverage statistics, topical coverage data, and bias ratings.
 
         Args:
             domain (Optional[List[str]]): String Array. Filter by specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com, us?.nytimes.com). Multiple values create an OR filter.
@@ -2290,7 +2506,7 @@ class V1Api:
         expand_articles: Optional[bool] = None,
     ) -> StorySearchResult:
         """
-        Track evolving narratives and top news headlines with the &#39;**Stories**&#39; endpoint — it returns structured clusters of related articles with summaries, key points, sentiment scores, and metadata on top people, companies, topics, countries, and categories. Use it to monitor how news stories develop over time, who and what they impact, and where they&#39;re gaining traction globally.  Each story represents a cluster of related articles grouped during processing. Articles are assigned to a single story, identified by the &#x60;clusterId&#x60; field. Once a story reaches five articles, a story title is automatically generated based on its content. Stories update as new coverage is processed and key details evolve.  To fetch all articles within a specific story, query the &#x60;/articles/all&#x60; endpoint using the &#x60;clusterId&#x60; parameter.
+        Search clusters of articles covering the same news story or event. Filter by keyword, topic, entity, location, or date and retrieve AI-generated summaries, key points, coverage statistics, and aggregate sentiment scores.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -2312,7 +2528,7 @@ class V1Api:
             source (Optional[List[str]]): String Array. Filter stories that contain articles from specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com). A story will match if it contains at least one article from any of the specified sources. Multiple values create an OR filter.
             source_group (Optional[List[str]]): String Array. Filter stories that contain articles from publishers in Perigon's curated bundles (e.g., top100, top25crypto). A story will match if it contains at least one article from any publisher in the specified bundles. Multiple values create an OR filter.
             min_unique_sources (Optional[int]): Integer. Specifies the minimum number of unique sources required for a story to appear in results. Higher values return more significant stories covered by multiple publications. Default is 3.
-            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to unique articles (uniqueSources / uniqueCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
+            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to total articles including reprints (uniqueSourcesCount / totalCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
             person_wikidata_id (Optional[List[str]]): String Array. Filter stories by Wikidata IDs of top mentioned people. Returns stories where these individuals appear prominently. Refer to the /people endpoint for a complete list of tracked individuals.
             person_name (Optional[str]): String. Filter stories by exact name matches of top mentioned people. Does not support Boolean or complex logic. For available person entities, consult the /people endpoint.
             company_id (Optional[List[str]]): String Array. Filter stories by identifiers of top mentioned companies. Returns stories where these companies appear prominently. For a complete list of tracked companies, refer to the /companies endpoint.
@@ -2562,7 +2778,7 @@ class V1Api:
         highlight_q: Optional[str] = None,
     ) -> SummarySearchResult:
         """
-        Produce one concise summary from up to 100 articles matching the supplied filters. Use the prompt and summarization fields to control which insights are highlighted. When method is CLUSTERS, article-only parameters such as articleId, page, sortBy, watchlist, reprintGroupId, exclusion filters, prefixTaxonomy, and highlighting options are ignored.
+        Generate an AI-written summary of news coverage matching your search criteria, using articles or articles selected from stories. Customize the prompt, model, and source fields, and receive the summary and article records.
 
         Args:
             summary_body (SummaryBody): Parameter summary_body (required)
@@ -2871,6 +3087,88 @@ class V1Api:
         resp.raise_for_status()
         return SummarySearchResult.model_validate(resp.json())
 
+    # ----------------- search_tiktok_posts (sync) ----------------- #
+    def search_tiktok_posts(
+        self,
+        match_mode: str,
+        sort: str,
+        keywords: Optional[List[str]] = None,
+        handles: Optional[List[str]] = None,
+        exclude_handles: Optional[List[str]] = None,
+        language: Optional[str] = None,
+        country: Optional[str] = None,
+        search_fields: Optional[List[str]] = None,
+        exclude_keywords: Optional[List[str]] = None,
+        exclude_link_only_matches: Optional[bool] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        offset: Optional[int] = None,
+        limit: Optional[int] = None,
+    ) -> SocialTikTokPostSearchResult:
+        """
+        Search TikTok posts across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching videos and photo posts with creator details, text excerpts, and engagement metrics when available.
+
+        Args:
+            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
+            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
+            keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+            exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
+            language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+            country (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+            search_fields (Optional[List[str]]): Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+                Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
+            exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+            exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
+            to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
+            offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
+            limit (Optional[int]): Maximum number of posts to return.
+
+        Returns:
+            SocialTikTokPostSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_TIKTOK_POSTS
+
+        # --- build query dict on the fly ---
+        params: Dict[str, Any] = {}
+        if keywords is not None:
+            params["keywords"] = keywords
+        if match_mode is not None:
+            params["matchMode"] = match_mode
+        if handles is not None:
+            params["handles"] = handles
+        if exclude_handles is not None:
+            params["excludeHandles"] = exclude_handles
+        if language is not None:
+            params["language"] = language
+        if country is not None:
+            params["country"] = country
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if exclude_keywords is not None:
+            params["excludeKeywords"] = exclude_keywords
+        if exclude_link_only_matches is not None:
+            params["excludeLinkOnlyMatches"] = exclude_link_only_matches
+        if sort is not None:
+            params["sort"] = sort
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if offset is not None:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        params = _normalise_query(params)
+
+        resp = self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialTikTokPostSearchResult.model_validate(resp.json())
+
     # ----------------- search_topics (sync) ----------------- #
     def search_topics(
         self,
@@ -2881,7 +3179,7 @@ class V1Api:
         size: Optional[int] = None,
     ) -> TopicSearchResult:
         """
-        Search through all available Topics that exist within the Perigon Database.
+        Discover topic labels used to classify news articles and stories by name, category, or subcategory. Retrieve topic identifiers, names, and category labels to populate topic selectors or construct structured news queries.
 
         Args:
             name (Optional[str]): String. Search for topics by exact name or partial text match. Does not support wildcards. Examples include Markets, Cryptocurrency, Climate Change, etc.
@@ -2945,7 +3243,7 @@ class V1Api:
         sort_by: Optional[str] = None,
     ) -> WikipediaSearchResult:
         """
-        Search and filter all Wikipedia pages available via the Perigon API. The result includes a list of individual pages that were matched to your specific criteria.
+        Search Wikipedia pages by keyword, category, entity ID, revision date, or pageview count. Retrieve page summaries, structured sections, references, external links, and Wikidata metadata for matching pages when available.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering pages based on their title, summary, and content. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -3047,11 +3345,11 @@ class V1Api:
         self, q: str, search_type: str, cursor: Optional[str] = None
     ) -> SocialXPostSearchResult:
         """
-        Search recent posts on X (Twitter). Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search posts on X using keywords, hashtags, account operators, or exact phrases, and select top, latest, or media results. Retrieve post text, author handles, timestamps, media links, and engagement metrics when available.
 
         Args:
             q (str): Search query. Supports X search operators, e.g. `from:perigon`, `#ai` or `\"exact phrase\"`. (required)
-            search_type (str): Which posts to return: top, latest or media posts. (required)
+            search_type (str): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts. (required)
                 Allowed values: &#39;TOP&#39;, &#39;LATEST&#39;, &#39;MEDIA&#39;
             cursor (Optional[str]): `nextCursor` from the previous page.
 
@@ -3075,12 +3373,75 @@ class V1Api:
         resp.raise_for_status()
         return SocialXPostSearchResult.model_validate(resp.json())
 
+    # ----------------- search_youtube_videos (sync) ----------------- #
+    def search_youtube_videos(
+        self,
+        q: str,
+        upload_date: Optional[str] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        sort: Optional[str] = None,
+        type: Optional[str] = None,
+        region: Optional[str] = None,
+        duration: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> SocialYoutubeVideoSearchResult:
+        """
+        Search YouTube videos and Shorts by keyword, with filters for region, upload period, and regular video duration. Retrieve video URLs, titles, view counts, and additional metadata depending on the selected content type.
+
+        Args:
+            q (str): Search query in YouTube search syntax: terms and quoted phrases, `OR`, `-term` and `intitle:`. (required)
+            upload_date (Optional[str]): Only return videos uploaded within this window. Defaults to any time.
+                Allowed values: &#39;TODAY&#39;, &#39;THIS_WEEK&#39;, &#39;THIS_MONTH&#39;, &#39;THIS_YEAR&#39;
+            var_from (Optional[datetime]): Only return videos published at or after this ISO 8601 date or time. Uses YouTube's `after:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+            to (Optional[datetime]): Only return videos published at or before this ISO 8601 date or time. Uses YouTube's `before:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+            sort (Optional[str]): Sort order of the results. Defaults to `RELEVANCE`. YouTube search can't sort by upload date.
+                Allowed values: &#39;RELEVANCE&#39;, &#39;POPULAR&#39;
+            type (Optional[str]): `VIDEOS` (default) returns regular videos with exact publish dates and full descriptions. `SHORTS` returns Shorts with only id, title, URL and view count.
+                Allowed values: &#39;VIDEOS&#39;, &#39;SHORTS&#39;
+            region (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `US`, `KR`, `JP`) to localize YouTube search results.
+            duration (Optional[str]): Optional video length filter (`UNDER_3_MIN`, `BETWEEN_3_AND_20_MIN`, `OVER_20_MIN`). Applies to `VIDEOS` only; ignored for `SHORTS`.
+                Allowed values: &#39;UNDER_3_MIN&#39;, &#39;BETWEEN_3_AND_20_MIN&#39;, &#39;OVER_20_MIN&#39;
+            cursor (Optional[str]): `nextCursor` from the previous page.
+
+        Returns:
+            SocialYoutubeVideoSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_YOUTUBE_VIDEOS
+
+        # --- build query dict on the fly ---
+        params: Dict[str, Any] = {}
+        if q is not None:
+            params["q"] = q
+        if upload_date is not None:
+            params["uploadDate"] = upload_date
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if sort is not None:
+            params["sort"] = sort
+        if type is not None:
+            params["type"] = type
+        if region is not None:
+            params["region"] = region
+        if duration is not None:
+            params["duration"] = duration
+        if cursor is not None:
+            params["cursor"] = cursor
+        params = _normalise_query(params)
+
+        resp = self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialYoutubeVideoSearchResult.model_validate(resp.json())
+
     # ----------------- update_contact_point (sync) ----------------- #
     def update_contact_point(
         self, uuid: UUID, contact_point_update_body: ContactPointUpdateBody
     ) -> ContactPointResult:
         """
-        Partially update a contact point owned by the organization associated with the API key. Only provided fields will be updated.
+        Update the name, status, or webhook URL of an existing monitor notification destination identified by UUID. The response includes the contact point&#39;s current delivery configuration and verification details when available.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -3113,7 +3474,7 @@ class V1Api:
         self, uuid: UUID, signal_api_update_body: SignalApiUpdateBody
     ) -> MonitorResult:
         """
-        Partially update a monitor. Only provided fields are modified. Use /activate, /pause, or DELETE to change monitor status.
+        Modify an existing AI monitor&#39;s objective, classification, extraction schema, content queries, schedule, or notification destinations. The response returns its configuration; use dedicated actions to change lifecycle status.
 
         Args:
             uuid (UUID): UUID of the monitor to update. (required)
@@ -3146,7 +3507,7 @@ class V1Api:
         self, id: int, patch_source_group_params: PatchSourceGroupParams
     ) -> SourceGroupResult:
         """
-        Partially update a source group owned by the organization associated with the API key. Only provided fields will be updated.
+        Update an existing source group by numeric ID to revise the publisher collection used in searches or monitors. Change its name, display name, description, or domain list and receive the resulting source group record.
 
         Args:
             id (int): Parameter id (required)
@@ -3179,7 +3540,7 @@ class V1Api:
         self, id: int, update_watchlist_params: UpdateWatchlistParams
     ) -> WatchlistResult:
         """
-        Partially update a watchlist owned by the organization associated with the API key. Only provided fields will be updated.
+        Update an existing watchlist to revise its collection of people and companies or its display settings. Change entity identifiers, aliases, and channel-specific search queries and receive the resulting watchlist record.
 
         Args:
             id (int): Parameter id (required)
@@ -3212,7 +3573,7 @@ class V1Api:
         self, article_search_params: ArticleSearchParams
     ) -> ArticlesVectorSearchResult:
         """
-        Perform a natural language search over news articles from the past 6 months using semantic relevance. The result includes a list of articles most closely matched to your query intent.
+        Find news articles by semantic relevance to a natural-language prompt, with filters for dates, publishers, topics, or entities. Retrieve scored article results with summaries and enriched metadata when available.
 
         Args:
             article_search_params (ArticleSearchParams): Parameter article_search_params (required)
@@ -3241,7 +3602,7 @@ class V1Api:
         self, wikipedia_search_params: WikipediaSearchParams
     ) -> WikipediaVectorSearchResult:
         """
-        Perform a natural language search over Wikipedia pages using semantic relevance. The result includes a list of page sections most closely matched to your query intent.
+        Find relevant Wikipedia page sections using a natural-language prompt and optional entity, revision date, or pageview filters. Retrieve scored matches with section text, page titles, and Wikidata identifiers when available.
 
         Args:
             wikipedia_search_params (WikipediaSearchParams): Parameter wikipedia_search_params (required)
@@ -3301,7 +3662,7 @@ class AsyncV1Api:
     # ----------------- activate_monitor_api (async) ----------------- #
     async def activate_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Activate a monitor, starting its processing pipeline.
+        Activate an AI monitor by UUID to begin or resume evaluating incoming content against its monitoring criteria. The response returns the monitor&#39;s lifecycle status and configured objective, queries, and delivery settings.
 
         Args:
             uuid (UUID): UUID of the monitor to activate. (required)
@@ -3325,7 +3686,7 @@ class AsyncV1Api:
     # ----------------- archive_monitor_api (async) ----------------- #
     async def archive_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Archive a monitor. Archived monitors are excluded from list results by default.
+        Archive an AI monitor by UUID to retire it from active processing and default monitor listings. The response returns the monitor record, including its lifecycle status, monitoring objective, and settings when available.
 
         Args:
             uuid (UUID): UUID of the monitor to archive. (required)
@@ -3351,7 +3712,7 @@ class AsyncV1Api:
         self, contact_point_request_body: ContactPointRequestBody
     ) -> ContactPointResult:
         """
-        Create a new contact point under the organization associated with the API key. Only WEBHOOK contact points can be created via the API.
+        Register a webhook destination to receive notifications from AI monitors at your own server. Supply a name and webhook URL, and retrieve the contact point ID, delivery configuration, and verification status when available.
 
         Args:
             contact_point_request_body (ContactPointRequestBody): Parameter contact_point_request_body (required)
@@ -3379,7 +3740,7 @@ class AsyncV1Api:
         self, signal_api_create_body: SignalApiCreateBody
     ) -> MonitorResult:
         """
-        Create a new AI monitor. Only AI_SIGNAL type is supported; status is required and accepts ACTIVE or DRAFT.
+        Create an AI monitor to track events, mentions, or topics across news and social channels. Define the objective, extraction schema, content queries, schedule, and delivery destinations, and get the monitor&#39;s configuration.
 
         Args:
             signal_api_create_body (SignalApiCreateBody): Parameter signal_api_create_body (required)
@@ -3407,7 +3768,7 @@ class AsyncV1Api:
         self, create_source_group_params: CreateSourceGroupParams
     ) -> SourceGroupResult:
         """
-        Create a new source group under the organization associated with the API key.
+        Create a named collection of publisher domains for reuse in news queries and AI monitors. Supply the domains and an optional display name and description, and receive the resulting source group record with its identifier.
 
         Args:
             create_source_group_params (CreateSourceGroupParams): Parameter create_source_group_params (required)
@@ -3435,7 +3796,7 @@ class AsyncV1Api:
         self, create_watchlist_params: CreateWatchlistParams
     ) -> WatchlistResult:
         """
-        Create a new watchlist under the organization associated with the API key. A watchlist can contain up to 100 combined people and companies.
+        Create a reusable watchlist of people and companies for tracking mentions in news and social content. Define entity names, identifiers, aliases, and channel-specific queries, and receive the resulting watchlist record.
 
         Args:
             create_watchlist_params (CreateWatchlistParams): Parameter create_watchlist_params (required)
@@ -3461,7 +3822,7 @@ class AsyncV1Api:
     # ----------------- delete_contact_point (async) ----------------- #
     async def delete_contact_point(self, uuid: UUID) -> ContactPointResult:
         """
-        Delete a contact point owned by the organization associated with the API key. Contact points with historical notifications are archived rather than hard-deleted.
+        Remove a monitor notification destination from your organization using its UUID. Contact points with notification history are archived rather than deleted, and the response returns the associated contact point record.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -3485,7 +3846,7 @@ class AsyncV1Api:
     # ----------------- delete_source_group (async) ----------------- #
     async def delete_source_group(self, id: int) -> SourceGroupResult:
         """
-        Delete a source group owned by the organization associated with the API key.
+        Delete a source group by its numeric ID to retire a publisher collection that is no longer needed. The response returns the associated group record, including its name, included domains, and visibility when available.
 
         Args:
             id (int): Parameter id (required)
@@ -3509,7 +3870,7 @@ class AsyncV1Api:
     # ----------------- delete_watchlist (async) ----------------- #
     async def delete_watchlist(self, id: int) -> WatchlistResult:
         """
-        Delete a watchlist owned by the organization associated with the API key. A watchlist cannot be deleted if it is attached to active monitors.
+        Delete a watchlist by numeric ID to retire a collection of people and companies that is no longer needed. The associated watchlist record is returned; deletion is blocked while the list is attached to active monitors.
 
         Args:
             id (int): Parameter id (required)
@@ -3533,7 +3894,7 @@ class AsyncV1Api:
     # ----------------- get_contact_point (async) ----------------- #
     async def get_contact_point(self, uuid: UUID) -> ContactPointResult:
         """
-        Retrieve a contact point by UUID. Only returns contact points owned by the organization associated with the API key. FASTN contact points are not accessible via this endpoint.
+        Retrieve a specific monitor notification destination by UUID to inspect its current configuration. Access its name, channel type, status, verification details, and applicable email or webhook settings when available.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -3557,7 +3918,7 @@ class AsyncV1Api:
     # ----------------- get_journalist_by_id (async) ----------------- #
     async def get_journalist_by_id(self, id: str) -> Journalist:
         """
-        Find additional details on a journalist by using the journalist ID found in an article response object.
+        Retrieve a journalist profile by ID to enrich article bylines or inspect an author&#39;s reporting activity. Access professional details, frequently covered topics, publishers, posting frequency, and contact data when available.
 
         Args:
             id (str): Parameter id (required)
@@ -3581,7 +3942,7 @@ class AsyncV1Api:
     # ----------------- get_limits (async) ----------------- #
     async def get_limits(self, api_keys: Optional[List[str]] = None) -> LimitsResult:
         """
-        Returns the authenticated account&#39;s current API usage and the limits that apply to it: the number of requests made in the current tracking period, the request limit, the per-second rate limit, and when the counter resets.  Optionally, pass one or more API keys via the &#x60;apiKeys&#x60; parameter to check their status. For each supplied key the response reports whether it is &#x60;valid&#x60; (exists and belongs to your account), &#x60;enabled&#x60; (a disabled key is &#39;off&#39;), and whether its &#x60;subscription&#x60; is active.  This endpoint is authenticated with your API key but is quota-exempt: calling it does **not** count against your monthly request quota and is not subject to rate limiting. It is intended for liveness/health probes and external dashboards that need to check whether an API key and subscription are active without consuming usage.
+        Retrieve account usage, credit balances, allowances, and API key status. Access credit rates, active monitor counts, daily monitor consumption, projected credit exhaustion, and subscription details when available.
 
         Args:
             api_keys (Optional[List[str]]): Optional list of API keys whose validity and status should be checked. Each key is reported as valid only if it exists and belongs to your account.
@@ -3606,7 +3967,7 @@ class AsyncV1Api:
         self, url: str, type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialLinkedInFeedResult:
         """
-        Get the recent posts of a LinkedIn company page, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Retrieve posts from a specific LinkedIn company page using its URL, with optional article or document filters. Access post text, publication timestamps, author details, and reaction, comment, and share counts when available.
 
         Args:
             url (str): LinkedIn company page URL, e.g. `https://www.linkedin.com/company/microsoft`. (required)
@@ -3638,7 +3999,7 @@ class AsyncV1Api:
         self, url: str, type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialLinkedInFeedResult:
         """
-        Get the recent posts, comments or reactions of a LinkedIn member, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Retrieve activity from a specific LinkedIn member using their profile URL, selecting posts, comments, or reactions. Access activity text, related posts, author details, timestamps, and engagement counts when available.
 
         Args:
             url (str): LinkedIn profile URL, e.g. `https://www.linkedin.com/in/williamhgates`. (required)
@@ -3668,7 +4029,7 @@ class AsyncV1Api:
     # ----------------- get_monitor_api (async) ----------------- #
     async def get_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Retrieve a monitor by UUID for the organization associated with the API key.
+        Retrieve an AI monitor by UUID to inspect what it tracks and how it is configured. Access its current status, monitoring objective, extraction schema, content queries, schedule, watchlist, and notification destinations.
 
         Args:
             uuid (UUID): UUID of the monitor to retrieve. (required)
@@ -3692,7 +4053,7 @@ class AsyncV1Api:
     # ----------------- get_source_group (async) ----------------- #
     async def get_source_group(self, id: int) -> SourceGroupResult:
         """
-        Retrieve a source group by ID. Only returns source groups owned by the organization associated with the API key.
+        Retrieve a source group by its numeric ID to inspect the publishers included in a reusable collection. Access its name, display name, description, domain list, visibility, and creation and update dates when available.
 
         Args:
             id (int): Parameter id (required)
@@ -3759,11 +4120,11 @@ class AsyncV1Api:
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
-        Count matching stories by their creation time. Results can be grouped by hour, day, week, or month and filtered by supported story attributes.
+        Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
-            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. (required)
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;
+            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range. (required)
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -3780,7 +4141,7 @@ class AsyncV1Api:
             source (Optional[List[str]]): String Array. Filter stories that contain articles from specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com). A story will match if it contains at least one article from any of the specified sources. Multiple values create an OR filter.
             source_group (Optional[List[str]]): String Array. Filter stories that contain articles from publishers in Perigon's curated bundles (e.g., top100, top25crypto). A story will match if it contains at least one article from any publisher in the specified bundles. Multiple values create an OR filter.
             min_unique_sources (Optional[int]): Integer. Specifies the minimum number of unique sources required for a story to appear in results. Higher values return more significant stories covered by multiple publications. Default is 3.
-            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to unique articles (uniqueSources / uniqueCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
+            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to total articles including reprints (uniqueSourcesCount / totalCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
             person_wikidata_id (Optional[List[str]]): String Array. Filter stories by Wikidata IDs of top mentioned people. Returns stories where these individuals appear prominently. Refer to the /people endpoint for a complete list of tracked individuals.
             person_name (Optional[str]): String. Filter stories by exact name matches of top mentioned people. Does not support Boolean or complex logic. For available person entities, consult the /people endpoint.
             company_id (Optional[List[str]]): String Array. Filter stories by identifiers of top mentioned companies. Returns stories where these companies appear prominently. For a complete list of tracked companies, refer to the /companies endpoint.
@@ -3912,7 +4273,7 @@ class AsyncV1Api:
         changelog_exists: Optional[bool] = None,
     ) -> StoryHistoryResult:
         """
-        Retrieve previous generated versions of stories and their evolving summaries, key points, questions, and changelogs.
+        Retrieve past versions of news stories by cluster ID and date range to examine how coverage has evolved. Access timestamped summaries, key points, questions and answers, and recorded changes between versions when available.
 
         Args:
             cluster_id (Optional[List[str]]): Filter history records by story cluster ID. Multiple values are combined with OR.
@@ -3954,7 +4315,7 @@ class AsyncV1Api:
     # ----------------- get_watchlist (async) ----------------- #
     async def get_watchlist(self, id: int) -> WatchlistResult:
         """
-        Retrieve a watchlist by ID. Only returns watchlists owned by the organization associated with the API key.
+        Retrieve a watchlist by numeric ID to inspect the people and companies it contains. Access its name, description, visibility, entity identifiers, aliases, and configured search queries across news and social channels.
 
         Args:
             id (int): Parameter id (required)
@@ -3975,6 +4336,45 @@ class AsyncV1Api:
         resp.raise_for_status()
         return WatchlistResult.model_validate(resp.json())
 
+    # ----------------- get_youtube_channel_videos (async) ----------------- #
+    async def get_youtube_channel_videos(
+        self,
+        handle: Optional[str] = None,
+        channel_id: Optional[str] = None,
+        sort: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> SocialYoutubeVideoSearchResult:
+        """
+        Retrieve videos from a specific YouTube channel using its handle or channel ID, ordered by recency or popularity. Access titles, descriptions, publication dates, durations, and channel and engagement data when available.
+
+        Args:
+            handle (Optional[str]): YouTube channel handle (with or without `@`, e.g. `ThePatMcAfeeShow`). Required unless `channelId` is provided.
+            channel_id (Optional[str]): YouTube channel ID (e.g. `UC-9-kyTW8ZkZNDHQJ6FgpwQ`). Required unless `handle` is provided.
+            sort (Optional[str]): Sort order of the channel's videos. Defaults to `LATEST`.
+                Allowed values: &#39;LATEST&#39;, &#39;POPULAR&#39;
+            cursor (Optional[str]): `nextCursor` from the previous page.
+
+        Returns:
+            SocialYoutubeVideoSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_GET_YOUTUBE_CHANNEL_VIDEOS
+
+        params: Dict[str, Any] = {}
+        if handle is not None:
+            params["handle"] = handle
+        if channel_id is not None:
+            params["channelId"] = channel_id
+        if sort is not None:
+            params["sort"] = sort
+        if cursor is not None:
+            params["cursor"] = cursor
+        params = _normalise_query(params)
+
+        resp = await self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialYoutubeVideoSearchResult.model_validate(resp.json())
+
     # ----------------- list_contact_points (async) ----------------- #
     async def list_contact_points(
         self,
@@ -3987,7 +4387,7 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> ContactPointListResult:
         """
-        List contact points owned by the organization associated with the API key. Supports filtering by status and type. FASTN contact points are excluded from results.
+        List your organization&#39;s notification destinations for AI monitors, with filters for channel type and status. Retrieve contact point IDs, names, delivery settings, current statuses, and verification details when available.
 
         Args:
             sort_by (ContactPointSortBy): Parameter sort_by (required)
@@ -4033,7 +4433,7 @@ class AsyncV1Api:
     async def list_monitor_events_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalEventSortBy,
         sort_order: str,
         event_type: Optional[str] = None,
         var_from: Optional[datetime] = None,
@@ -4043,11 +4443,11 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> MonitorEventListResult:
         """
-        List structured events emitted by a monitor. Events represent individual matches detected by the monitor (e.g. a news article matching the monitor&#39;s criteria) and are produced asynchronously as new content is ingested.
+        Retrieve individual matches generated by an AI monitor, with filters for event type and creation date. Results may include custom structured data, summaries, matched entities, related articles, and enrichment status.
 
         Args:
             uuid (UUID): UUID of the monitor whose events to retrieve. (required)
-            sort_by (str): Required field used to sort events. Accepts createdAt, updatedAt, or eventDate. (required)
+            sort_by (SignalEventSortBy): Required field used to sort events. Accepts createdAt, updatedAt, or eventDate. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             event_type (Optional[str]): Filter for events with this exact event type.
@@ -4094,7 +4494,7 @@ class AsyncV1Api:
     async def list_monitor_newsletters_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalNewsletterSortBy,
         sort_order: str,
         title: Optional[str] = None,
         var_from: Optional[datetime] = None,
@@ -4104,11 +4504,11 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> MonitorNewsletterListResult:
         """
-        List newsletters generated for a monitor. Newsletters bundle a monitor&#39;s recent events into a human-readable digest and are produced on the monitor&#39;s configured schedule.
+        Retrieve newsletters generated for an AI monitor, with filters for title and creation date. Access briefing content, creation and update timestamps, and associated article, story, and X post records when available.
 
         Args:
             uuid (UUID): UUID of the monitor whose newsletters to retrieve. (required)
-            sort_by (str): Required field used to sort newsletters. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalNewsletterSortBy): Required field used to sort newsletters. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             title (Optional[str]): Filter by newsletter title using a case-insensitive partial match.
@@ -4155,7 +4555,7 @@ class AsyncV1Api:
     async def list_monitor_summaries_api(
         self,
         uuid: UUID,
-        sort_by: str,
+        sort_by: SignalSummarySortBy,
         sort_order: str,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
@@ -4164,11 +4564,11 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> MonitorSummaryListResult:
         """
-        List AI-generated summaries produced for a monitor as matching content is processed.
+        Retrieve AI-generated summaries of content matched by a specific monitor, with filters for creation dates. Sort summaries by creation or update time and access their text and corresponding timestamps when available.
 
         Args:
             uuid (UUID): UUID of the monitor whose summaries to retrieve. (required)
-            sort_by (str): Required field used to sort summaries. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalSummarySortBy): Required field used to sort summaries. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             var_from (Optional[datetime]): Filter for summaries created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
@@ -4211,7 +4611,7 @@ class AsyncV1Api:
     # ----------------- list_monitors_api (async) ----------------- #
     async def list_monitors_api(
         self,
-        sort_by: str,
+        sort_by: SignalSortBy,
         sort_order: str,
         uuid: Optional[List[UUID]] = None,
         name: Optional[str] = None,
@@ -4222,10 +4622,10 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> MonitorListResult:
         """
-        List AI monitors for the organization associated with the API key. Excludes archived monitors by default. Use the status parameter to filter.
+        Browse your organization&#39;s AI monitors by name, ID, lifecycle status, or classification type. Retrieve monitoring objectives, news and social queries, extraction schemas, schedules, and delivery destinations when configured.
 
         Args:
-            sort_by (str): Required field used to sort monitors. Accepts createdAt or updatedAt. (required)
+            sort_by (SignalSortBy): Required field used to sort monitors. Accepts createdAt or updatedAt. (required)
             sort_order (str): Required direction used to sort results. Accepts asc or desc. (required)
                 Allowed values: &#39;asc&#39;, &#39;desc&#39;
             uuid (Optional[List[UUID]]): Filter by one or more monitor UUIDs. Multiple values are combined with OR.
@@ -4282,7 +4682,7 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> SourceGroupListResult:
         """
-        List source groups owned by the organization associated with the API key, as well as publicly visible source groups. Supports filtering by name and domain.
+        Browse available source groups by name or publisher domain to discover reusable collections for news searches. Retrieve group identifiers, display names, descriptions, included domains, and visibility when available.
 
         Args:
             sort_by (SourceGroupSortBy): Parameter sort_by (required)
@@ -4333,7 +4733,7 @@ class AsyncV1Api:
         nulls: Optional[str] = None,
     ) -> WatchlistListResult:
         """
-        List watchlists owned by the organization associated with the API key, as well as publicly visible watchlists. Supports filtering by name.
+        Browse available watchlists by name to discover reusable collections of people and companies. Retrieve watchlist IDs, display names, entity identifiers, aliases, and channel-specific search queries when configured.
 
         Args:
             sort_by (WatchlistSortBy): Parameter sort_by (required)
@@ -4373,7 +4773,7 @@ class AsyncV1Api:
     # ----------------- pause_monitor_api (async) ----------------- #
     async def pause_monitor_api(self, uuid: UUID) -> MonitorResult:
         """
-        Pause a monitor, stopping its processing pipeline.
+        Pause an AI monitor by UUID to suspend monitoring without discarding its configuration. The response returns the monitor record, including its status and monitoring criteria, so you can resume it via the activation endpoint.
 
         Args:
             uuid (UUID): UUID of the monitor to pause. (required)
@@ -4399,7 +4799,7 @@ class AsyncV1Api:
         self, name: Optional[List[str]] = None
     ) -> SourceGroupResolveResult:
         """
-        Resolve source groups by name. For each name, returns the organization&#39;s private source group if one exists, otherwise falls back to the matching public source group.
+        Resolve source group names into their associated publisher collections without browsing the full directory. Retrieve matching group IDs, domain lists, descriptions, and display names, with private groups taking precedence.
 
         Args:
             name (Optional[List[str]]): Source group names to resolve (max 100)
@@ -4424,7 +4824,7 @@ class AsyncV1Api:
         self, name: Optional[List[str]] = None
     ) -> WatchlistResolveResult:
         """
-        Resolve watchlists by name. For each name, returns the organization&#39;s private watchlist if one exists, otherwise falls back to the matching public watchlist.
+        Resolve watchlist names into their associated collections of people and companies in a single request. Retrieve matching IDs, entity details, aliases, and channel-specific queries, with private watchlists taking precedence.
 
         Args:
             name (Optional[List[str]]): Watchlist names to resolve (max 100)
@@ -4546,7 +4946,7 @@ class AsyncV1Api:
         highlight_q: Optional[str] = None,
     ) -> QuerySearchResult:
         """
-        Search and filter all news articles available via the Perigon API. The result includes a list of individual articles that were matched to your specific criteria.
+        Search individual news articles by keyword, source, date, topic, entity, or location. Retrieve content, URLs, summaries, sentiment, people, companies, and other enriched data. Availability varies by source and plan.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering articles based on their title, description, and content. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -4875,7 +5275,7 @@ class AsyncV1Api:
         page: Optional[int] = None,
     ) -> CompanySearchResult:
         """
-        Browse or search for companies Perigon tracks using name, domain, ticker symbol, industry, and more. Supports Boolean search logic and filtering by metadata such as country, exchange, employee count, and IPO date.
+        Search companies by name, domain, or stock ticker and filter by industry, country, or employee count. Retrieve company IDs, business profiles, leadership, revenue, industry codes, and stock listings when available.
 
         Args:
             id (Optional[List[str]]): String Array. Filter by unique company identifiers. Multiple values create an OR filter.
@@ -4940,6 +5340,87 @@ class AsyncV1Api:
         resp.raise_for_status()
         return CompanySearchResult.model_validate(resp.json())
 
+    # ----------------- search_instagram_posts (async) ----------------- #
+    async def search_instagram_posts(
+        self,
+        match_mode: str,
+        sort: str,
+        keywords: Optional[List[str]] = None,
+        handles: Optional[List[str]] = None,
+        exclude_handles: Optional[List[str]] = None,
+        language: Optional[str] = None,
+        country: Optional[str] = None,
+        search_fields: Optional[List[str]] = None,
+        exclude_keywords: Optional[List[str]] = None,
+        exclude_link_only_matches: Optional[bool] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        offset: Optional[int] = None,
+        limit: Optional[int] = None,
+    ) -> SocialInstagramPostSearchResult:
+        """
+        Search Instagram posts and Reels across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching posts with creator details, text excerpts, and engagement metrics when available.
+
+        Args:
+            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
+            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
+            keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+            exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
+            language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+            country (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+            search_fields (Optional[List[str]]): Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+                Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
+            exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+            exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
+            to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
+            offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
+            limit (Optional[int]): Maximum number of posts to return.
+
+        Returns:
+            SocialInstagramPostSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_INSTAGRAM_POSTS
+
+        params: Dict[str, Any] = {}
+        if keywords is not None:
+            params["keywords"] = keywords
+        if match_mode is not None:
+            params["matchMode"] = match_mode
+        if handles is not None:
+            params["handles"] = handles
+        if exclude_handles is not None:
+            params["excludeHandles"] = exclude_handles
+        if language is not None:
+            params["language"] = language
+        if country is not None:
+            params["country"] = country
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if exclude_keywords is not None:
+            params["excludeKeywords"] = exclude_keywords
+        if exclude_link_only_matches is not None:
+            params["excludeLinkOnlyMatches"] = exclude_link_only_matches
+        if sort is not None:
+            params["sort"] = sort
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if offset is not None:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        params = _normalise_query(params)
+
+        resp = await self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialInstagramPostSearchResult.model_validate(resp.json())
+
     # ----------------- search_journalists (async) ----------------- #
     async def search_journalists(
         self,
@@ -4967,7 +5448,7 @@ class AsyncV1Api:
         show_num_results: Optional[bool] = None,
     ) -> JournalistSearchResult:
         """
-        Search journalists using broad search attributes. Our database contains over 230,000 journalists from around the world and is refreshed frequently.
+        Discover journalists by name, publication, coverage topic, location, or publishing activity. Retrieve journalist IDs, professional profiles, coverage statistics, social links, and email addresses where available.
 
         Args:
             id (Optional[List[str]]): String Array. Filter by unique journalist identifiers. Multiple values create an OR filter to find journalists matching any of the specified IDs.
@@ -5061,7 +5542,7 @@ class AsyncV1Api:
         page: Optional[int] = None,
     ) -> SocialLinkedInPostSearchResult:
         """
-        Search public LinkedIn posts by keyword. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search LinkedIn posts by keyword, with filters for publication period, content type, and author title. Sort by relevance or recency and retrieve post text, author profiles, publication dates, and engagement metrics.
 
         Args:
             q (str): Search keywords. (required)
@@ -5110,7 +5591,7 @@ class AsyncV1Api:
         size: Optional[int] = None,
     ) -> PeopleSearchResult:
         """
-        Search and retrieve additional information on known persons that exist within Perigon&#39;s entity database and as referenced in any article response object. Our database contains over 650,000 people from around the world and is refreshed frequently. People data is derived from Wikidata and includes a wikidataId field that can be used to lookup even more information on Wikidata&#39;s website.
+        Search people by name, occupation, or Wikidata ID to identify individuals referenced in news coverage. Retrieve biographical profiles, aliases, occupations, positions, and identifiers for entity-based news searches.
 
         Args:
             name (Optional[str]): String. Search by person's name. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -5145,6 +5626,78 @@ class AsyncV1Api:
         resp.raise_for_status()
         return PeopleSearchResult.model_validate(resp.json())
 
+    # ----------------- search_podcast_episodes (async) ----------------- #
+    async def search_podcast_episodes(
+        self,
+        q: str,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        language: Optional[str] = None,
+        podcast_ids: Optional[List[str]] = None,
+        category_ids: Optional[List[str]] = None,
+        min_duration_sec: Optional[int] = None,
+        search_fields: Optional[List[str]] = None,
+        has_guests: Optional[bool] = None,
+        has_sponsors: Optional[bool] = None,
+        sort: Optional[str] = None,
+        page: Optional[int] = None,
+    ) -> SocialPodcastEpisodeSearchResult:
+        """
+        Search podcast episodes across spoken transcripts, titles, and descriptions, with filters for dates, language, or guest presence. Retrieve episode summaries, matching excerpts, hosts, guests, and audio links when available.
+
+        Args:
+            q (str): Search query over episode transcripts, titles and descriptions. Supports `AND`, `OR`, `NOT`, quoted phrases, proximity (`\"solar energy\"~5`) and trailing wildcards (`energ*`). At most 50 terms. (required)
+            var_from (Optional[datetime]): Only episodes published at or after this time, in ISO 8601 format.
+            to (Optional[datetime]): Only episodes published before this time, in ISO 8601 format.
+            language (Optional[str]): Podcast language as an ISO 639-1 code, for example `en`.
+            podcast_ids (Optional[List[str]]): Only episodes of these podcasts, by podcast ID.
+            category_ids (Optional[List[str]]): Only episodes in these categories, by category ID.
+            min_duration_sec (Optional[int]): Minimum episode duration, in seconds.
+            search_fields (Optional[List[str]]): Fields to search (`TRANSCRIPTION`, `TITLE`, `DESCRIPTION`). Defaults to all fields.
+                Allowed values: &#39;TRANSCRIPTION&#39;, &#39;TITLE&#39;, &#39;DESCRIPTION&#39;
+            has_guests (Optional[bool]): Filter by guest presence: `true` for episodes with guests, `false` for solo/host-only episodes. Omit for all.
+            has_sponsors (Optional[bool]): Filter by sponsor presence: `true` for sponsored episodes, `false` for unsponsored episodes. Omit for all.
+            sort (Optional[str]): Sort order of the results. Defaults to `POSTED_AT`, newest first.
+                Allowed values: &#39;POSTED_AT&#39;, &#39;RELEVANCE&#39;
+            page (Optional[int]): `nextPage` from the previous page. Starts at 1.
+
+        Returns:
+            SocialPodcastEpisodeSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_PODCAST_EPISODES
+
+        params: Dict[str, Any] = {}
+        if q is not None:
+            params["q"] = q
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if language is not None:
+            params["language"] = language
+        if podcast_ids is not None:
+            params["podcastIds"] = podcast_ids
+        if category_ids is not None:
+            params["categoryIds"] = category_ids
+        if min_duration_sec is not None:
+            params["minDurationSec"] = min_duration_sec
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if has_guests is not None:
+            params["hasGuests"] = has_guests
+        if has_sponsors is not None:
+            params["hasSponsors"] = has_sponsors
+        if sort is not None:
+            params["sort"] = sort
+        if page is not None:
+            params["page"] = page
+        params = _normalise_query(params)
+
+        resp = await self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialPodcastEpisodeSearchResult.model_validate(resp.json())
+
     # ----------------- search_reddit_posts (async) ----------------- #
     async def search_reddit_posts(
         self,
@@ -5155,7 +5708,7 @@ class AsyncV1Api:
         cursor: Optional[str] = None,
     ) -> SocialRedditPostSearchResult:
         """
-        Search Reddit posts, optionally within a single subreddit. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search Reddit posts by keyword across communities or within a subreddit, with sorting by relevance, recency, or popularity. Retrieve post text, authors, community details, scores, and engagement counts when available.
 
         Args:
             q (str): Search query. (required)
@@ -5218,7 +5771,7 @@ class AsyncV1Api:
         show_num_results: Optional[bool] = None,
     ) -> SourceSearchResult:
         """
-        Search and filter the 200,000+ media sources available via the Perigon API. The result includes a list of individual media sources that were matched to your specific criteria.
+        Search news media sources by name, domain, coverage topic, location, or audience size. Retrieve source profiles with publishing activity, traffic estimates, coverage statistics, topical coverage data, and bias ratings.
 
         Args:
             domain (Optional[List[str]]): String Array. Filter by specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com, us?.nytimes.com). Multiple values create an OR filter.
@@ -5363,7 +5916,7 @@ class AsyncV1Api:
         expand_articles: Optional[bool] = None,
     ) -> StorySearchResult:
         """
-        Track evolving narratives and top news headlines with the &#39;**Stories**&#39; endpoint — it returns structured clusters of related articles with summaries, key points, sentiment scores, and metadata on top people, companies, topics, countries, and categories. Use it to monitor how news stories develop over time, who and what they impact, and where they&#39;re gaining traction globally.  Each story represents a cluster of related articles grouped during processing. Articles are assigned to a single story, identified by the &#x60;clusterId&#x60; field. Once a story reaches five articles, a story title is automatically generated based on its content. Stories update as new coverage is processed and key details evolve.  To fetch all articles within a specific story, query the &#x60;/articles/all&#x60; endpoint using the &#x60;clusterId&#x60; parameter.
+        Search clusters of articles covering the same news story or event. Filter by keyword, topic, entity, location, or date and retrieve AI-generated summaries, key points, coverage statistics, and aggregate sentiment scores.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -5385,7 +5938,7 @@ class AsyncV1Api:
             source (Optional[List[str]]): String Array. Filter stories that contain articles from specific publisher domains or subdomains. Supports wildcards (* and ?) for pattern matching (e.g., *.cnn.com). A story will match if it contains at least one article from any of the specified sources. Multiple values create an OR filter.
             source_group (Optional[List[str]]): String Array. Filter stories that contain articles from publishers in Perigon's curated bundles (e.g., top100, top25crypto). A story will match if it contains at least one article from any publisher in the specified bundles. Multiple values create an OR filter.
             min_unique_sources (Optional[int]): Integer. Specifies the minimum number of unique sources required for a story to appear in results. Higher values return more significant stories covered by multiple publications. Default is 3.
-            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to unique articles (uniqueSources / uniqueCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
+            min_source_diversity (Optional[float]): Float. Minimum ratio of unique sources to total articles including reprints (uniqueSourcesCount / totalCount). Filters out stories dominated by a single publisher. For example, a value of 0.05 requires at least 1 unique source per 20 articles. Not applied by default.
             person_wikidata_id (Optional[List[str]]): String Array. Filter stories by Wikidata IDs of top mentioned people. Returns stories where these individuals appear prominently. Refer to the /people endpoint for a complete list of tracked individuals.
             person_name (Optional[str]): String. Filter stories by exact name matches of top mentioned people. Does not support Boolean or complex logic. For available person entities, consult the /people endpoint.
             company_id (Optional[List[str]]): String Array. Filter stories by identifiers of top mentioned companies. Returns stories where these companies appear prominently. For a complete list of tracked companies, refer to the /companies endpoint.
@@ -5634,7 +6187,7 @@ class AsyncV1Api:
         highlight_q: Optional[str] = None,
     ) -> SummarySearchResult:
         """
-        Produce one concise summary from up to 100 articles matching the supplied filters. Use the prompt and summarization fields to control which insights are highlighted. When method is CLUSTERS, article-only parameters such as articleId, page, sortBy, watchlist, reprintGroupId, exclusion filters, prefixTaxonomy, and highlighting options are ignored.
+        Generate an AI-written summary of news coverage matching your search criteria, using articles or articles selected from stories. Customize the prompt, model, and source fields, and receive the summary and article records.
 
         Args:
             summary_body (SummaryBody): Parameter summary_body (required)
@@ -5942,6 +6495,87 @@ class AsyncV1Api:
         resp.raise_for_status()
         return SummarySearchResult.model_validate(resp.json())
 
+    # ----------------- search_tiktok_posts (async) ----------------- #
+    async def search_tiktok_posts(
+        self,
+        match_mode: str,
+        sort: str,
+        keywords: Optional[List[str]] = None,
+        handles: Optional[List[str]] = None,
+        exclude_handles: Optional[List[str]] = None,
+        language: Optional[str] = None,
+        country: Optional[str] = None,
+        search_fields: Optional[List[str]] = None,
+        exclude_keywords: Optional[List[str]] = None,
+        exclude_link_only_matches: Optional[bool] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        offset: Optional[int] = None,
+        limit: Optional[int] = None,
+    ) -> SocialTikTokPostSearchResult:
+        """
+        Search TikTok posts across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching videos and photo posts with creator details, text excerpts, and engagement metrics when available.
+
+        Args:
+            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
+            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
+            keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+            exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
+            language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+            country (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+            search_fields (Optional[List[str]]): Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+                Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
+            exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+            exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
+            to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
+            offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
+            limit (Optional[int]): Maximum number of posts to return.
+
+        Returns:
+            SocialTikTokPostSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_TIKTOK_POSTS
+
+        params: Dict[str, Any] = {}
+        if keywords is not None:
+            params["keywords"] = keywords
+        if match_mode is not None:
+            params["matchMode"] = match_mode
+        if handles is not None:
+            params["handles"] = handles
+        if exclude_handles is not None:
+            params["excludeHandles"] = exclude_handles
+        if language is not None:
+            params["language"] = language
+        if country is not None:
+            params["country"] = country
+        if search_fields is not None:
+            params["searchFields"] = search_fields
+        if exclude_keywords is not None:
+            params["excludeKeywords"] = exclude_keywords
+        if exclude_link_only_matches is not None:
+            params["excludeLinkOnlyMatches"] = exclude_link_only_matches
+        if sort is not None:
+            params["sort"] = sort
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if offset is not None:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        params = _normalise_query(params)
+
+        resp = await self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialTikTokPostSearchResult.model_validate(resp.json())
+
     # ----------------- search_topics (async) ----------------- #
     async def search_topics(
         self,
@@ -5952,7 +6586,7 @@ class AsyncV1Api:
         size: Optional[int] = None,
     ) -> TopicSearchResult:
         """
-        Search through all available Topics that exist within the Perigon Database.
+        Discover topic labels used to classify news articles and stories by name, category, or subcategory. Retrieve topic identifiers, names, and category labels to populate topic selectors or construct structured news queries.
 
         Args:
             name (Optional[str]): String. Search for topics by exact name or partial text match. Does not support wildcards. Examples include Markets, Cryptocurrency, Climate Change, etc.
@@ -6015,7 +6649,7 @@ class AsyncV1Api:
         sort_by: Optional[str] = None,
     ) -> WikipediaSearchResult:
         """
-        Search and filter all Wikipedia pages available via the Perigon API. The result includes a list of individual pages that were matched to your specific criteria.
+        Search Wikipedia pages by keyword, category, entity ID, revision date, or pageview count. Retrieve page summaries, structured sections, references, external links, and Wikidata metadata for matching pages when available.
 
         Args:
             q (Optional[str]): String. Primary search query for filtering pages based on their title, summary, and content. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
@@ -6116,11 +6750,11 @@ class AsyncV1Api:
         self, q: str, search_type: str, cursor: Optional[str] = None
     ) -> SocialXPostSearchResult:
         """
-        Search recent posts on X (Twitter). Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+        Search posts on X using keywords, hashtags, account operators, or exact phrases, and select top, latest, or media results. Retrieve post text, author handles, timestamps, media links, and engagement metrics when available.
 
         Args:
             q (str): Search query. Supports X search operators, e.g. `from:perigon`, `#ai` or `\"exact phrase\"`. (required)
-            search_type (str): Which posts to return: top, latest or media posts. (required)
+            search_type (str): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts. (required)
                 Allowed values: &#39;TOP&#39;, &#39;LATEST&#39;, &#39;MEDIA&#39;
             cursor (Optional[str]): `nextCursor` from the previous page.
 
@@ -6143,12 +6777,74 @@ class AsyncV1Api:
         resp.raise_for_status()
         return SocialXPostSearchResult.model_validate(resp.json())
 
+    # ----------------- search_youtube_videos (async) ----------------- #
+    async def search_youtube_videos(
+        self,
+        q: str,
+        upload_date: Optional[str] = None,
+        var_from: Optional[datetime] = None,
+        to: Optional[datetime] = None,
+        sort: Optional[str] = None,
+        type: Optional[str] = None,
+        region: Optional[str] = None,
+        duration: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> SocialYoutubeVideoSearchResult:
+        """
+        Search YouTube videos and Shorts by keyword, with filters for region, upload period, and regular video duration. Retrieve video URLs, titles, view counts, and additional metadata depending on the selected content type.
+
+        Args:
+            q (str): Search query in YouTube search syntax: terms and quoted phrases, `OR`, `-term` and `intitle:`. (required)
+            upload_date (Optional[str]): Only return videos uploaded within this window. Defaults to any time.
+                Allowed values: &#39;TODAY&#39;, &#39;THIS_WEEK&#39;, &#39;THIS_MONTH&#39;, &#39;THIS_YEAR&#39;
+            var_from (Optional[datetime]): Only return videos published at or after this ISO 8601 date or time. Uses YouTube's `after:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+            to (Optional[datetime]): Only return videos published at or before this ISO 8601 date or time. Uses YouTube's `before:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+            sort (Optional[str]): Sort order of the results. Defaults to `RELEVANCE`. YouTube search can't sort by upload date.
+                Allowed values: &#39;RELEVANCE&#39;, &#39;POPULAR&#39;
+            type (Optional[str]): `VIDEOS` (default) returns regular videos with exact publish dates and full descriptions. `SHORTS` returns Shorts with only id, title, URL and view count.
+                Allowed values: &#39;VIDEOS&#39;, &#39;SHORTS&#39;
+            region (Optional[str]): Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `US`, `KR`, `JP`) to localize YouTube search results.
+            duration (Optional[str]): Optional video length filter (`UNDER_3_MIN`, `BETWEEN_3_AND_20_MIN`, `OVER_20_MIN`). Applies to `VIDEOS` only; ignored for `SHORTS`.
+                Allowed values: &#39;UNDER_3_MIN&#39;, &#39;BETWEEN_3_AND_20_MIN&#39;, &#39;OVER_20_MIN&#39;
+            cursor (Optional[str]): `nextCursor` from the previous page.
+
+        Returns:
+            SocialYoutubeVideoSearchResult: The response
+        """
+        # Get path template from class attribute
+        path = PATH_SEARCH_YOUTUBE_VIDEOS
+
+        params: Dict[str, Any] = {}
+        if q is not None:
+            params["q"] = q
+        if upload_date is not None:
+            params["uploadDate"] = upload_date
+        if var_from is not None:
+            params["from"] = var_from
+        if to is not None:
+            params["to"] = to
+        if sort is not None:
+            params["sort"] = sort
+        if type is not None:
+            params["type"] = type
+        if region is not None:
+            params["region"] = region
+        if duration is not None:
+            params["duration"] = duration
+        if cursor is not None:
+            params["cursor"] = cursor
+        params = _normalise_query(params)
+
+        resp = await self.api_client.request("GET", path, params=params)
+        resp.raise_for_status()
+        return SocialYoutubeVideoSearchResult.model_validate(resp.json())
+
     # ----------------- update_contact_point (async) ----------------- #
     async def update_contact_point(
         self, uuid: UUID, contact_point_update_body: ContactPointUpdateBody
     ) -> ContactPointResult:
         """
-        Partially update a contact point owned by the organization associated with the API key. Only provided fields will be updated.
+        Update the name, status, or webhook URL of an existing monitor notification destination identified by UUID. The response includes the contact point&#39;s current delivery configuration and verification details when available.
 
         Args:
             uuid (UUID): Parameter uuid (required)
@@ -6180,7 +6876,7 @@ class AsyncV1Api:
         self, uuid: UUID, signal_api_update_body: SignalApiUpdateBody
     ) -> MonitorResult:
         """
-        Partially update a monitor. Only provided fields are modified. Use /activate, /pause, or DELETE to change monitor status.
+        Modify an existing AI monitor&#39;s objective, classification, extraction schema, content queries, schedule, or notification destinations. The response returns its configuration; use dedicated actions to change lifecycle status.
 
         Args:
             uuid (UUID): UUID of the monitor to update. (required)
@@ -6212,7 +6908,7 @@ class AsyncV1Api:
         self, id: int, patch_source_group_params: PatchSourceGroupParams
     ) -> SourceGroupResult:
         """
-        Partially update a source group owned by the organization associated with the API key. Only provided fields will be updated.
+        Update an existing source group by numeric ID to revise the publisher collection used in searches or monitors. Change its name, display name, description, or domain list and receive the resulting source group record.
 
         Args:
             id (int): Parameter id (required)
@@ -6244,7 +6940,7 @@ class AsyncV1Api:
         self, id: int, update_watchlist_params: UpdateWatchlistParams
     ) -> WatchlistResult:
         """
-        Partially update a watchlist owned by the organization associated with the API key. Only provided fields will be updated.
+        Update an existing watchlist to revise its collection of people and companies or its display settings. Change entity identifiers, aliases, and channel-specific search queries and receive the resulting watchlist record.
 
         Args:
             id (int): Parameter id (required)
@@ -6276,7 +6972,7 @@ class AsyncV1Api:
         self, article_search_params: ArticleSearchParams
     ) -> ArticlesVectorSearchResult:
         """
-        Perform a natural language search over news articles from the past 6 months using semantic relevance. The result includes a list of articles most closely matched to your query intent.
+        Find news articles by semantic relevance to a natural-language prompt, with filters for dates, publishers, topics, or entities. Retrieve scored article results with summaries and enriched metadata when available.
 
         Args:
             article_search_params (ArticleSearchParams): Parameter article_search_params (required)
@@ -6304,7 +7000,7 @@ class AsyncV1Api:
         self, wikipedia_search_params: WikipediaSearchParams
     ) -> WikipediaVectorSearchResult:
         """
-        Perform a natural language search over Wikipedia pages using semantic relevance. The result includes a list of page sections most closely matched to your query intent.
+        Find relevant Wikipedia page sections using a natural-language prompt and optional entity, revision date, or pageview filters. Retrieve scored matches with section text, page titles, and Wikidata identifiers when available.
 
         Args:
             wikipedia_search_params (WikipediaSearchParams): Parameter wikipedia_search_params (required)

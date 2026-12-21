@@ -29,7 +29,7 @@ class SummaryBody(BaseModel):
     Request body for the Search-Summarizer endpoint. Contains the user’s summary instructions, how many articles to include, which fields to use, the retrieval method, and LLM generation settings.
     """
 
-    prompt: Optional[StrictStr] = Field(
+    prompt: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(
         default="You are a helpful assistant tasked with summarizing the search results. In a casual, natural tone, craft a vivid, insightful synthesis in one fluid paragraph (no more than 125 words). Cover as many relevant points as possible, connect ideas, highlight themes, and surface anything interesting or surprising.",
         description="Instructions guiding how the summary should be written. Maximum length: 2,048 characters.",
     )
@@ -47,7 +47,7 @@ class SummaryBody(BaseModel):
         description="Maximum number of articles returned in the response. Must be between 1 and 100 and cannot return more articles than maxArticleCount selected.",
         alias="returnedArticleCount",
     )
-    summarize_fields: Optional[List[StrictStr]] = Field(
+    summarize_fields: Optional[Annotated[List[StrictStr], Field(min_length=1)]] = Field(
         default=None,
         description="Which article fields to include when generating the summary. Up to three values from TITLE, CONTENT, SUMMARY.",
         alias="summarizeFields",
@@ -56,7 +56,7 @@ class SummaryBody(BaseModel):
         default="ARTICLES",
         description="Article selection method. ARTICLES selects up to maxArticleCount matching articles; CLUSTERS selects the first article from each of up to maxArticleCount stories.",
     )
-    model: Optional[StrictStr] = Field(
+    model: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(
         default="gpt-6-luna",
         description="The underlying LLM model to use for generation.",
     )

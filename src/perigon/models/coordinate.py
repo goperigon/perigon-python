@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class Coordinate(BaseModel):
     """
-    Geographic coordinates of the place.
+    Geographic coordinates of the publisher.
     """
 
     lat: Optional[Union[StrictFloat, StrictInt]] = Field(

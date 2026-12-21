@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
+from perigon.models.social_query_value import SocialQueryValue
+
 
 class SignalXQuery(BaseModel):
     """
@@ -30,7 +32,7 @@ class SignalXQuery(BaseModel):
     """
 
     version: StrictStr
-    query: StrictStr
+    query: Optional[SocialQueryValue] = None
     search_type: StrictStr = Field(alias="searchType")
     __properties: ClassVar[List[str]] = ["version", "query", "searchType"]
 
@@ -85,6 +87,11 @@ class SignalXQuery(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if query (nullable) is None
+        # and model_fields_set contains the field
+        if self.query is None and "query" in self.model_fields_set:
+            _dict["query"] = None
+
         return _dict
 
     @classmethod

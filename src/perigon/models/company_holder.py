@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class CompanyHolder(BaseModel):
     """
-    Companies most strongly associated with the story.
+    CompanyHolder
     """
 
     id: Optional[StrictStr] = Field(

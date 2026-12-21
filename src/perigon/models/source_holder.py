@@ -28,7 +28,7 @@ from perigon.models.source_location import SourceLocation
 
 class SourceHolder(BaseModel):
     """
-    Publisher information for the selected story image.
+    SourceHolder
     """
 
     domain: Optional[StrictStr] = Field(default=None, description="Publisher domain.")

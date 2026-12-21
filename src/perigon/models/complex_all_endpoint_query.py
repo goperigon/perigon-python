@@ -549,8 +549,8 @@ class ComplexAllEndpointQuery(BaseModel):
         if value is None:
             return value
 
-        if value not in set(["ALL", "LOCAL", "WORLD"]):
-            raise ValueError("must be one of enum values ('ALL', 'LOCAL', 'WORLD')")
+        if value not in set(["all", "local", "world"]):
+            raise ValueError("must be one of enum values ('all', 'local', 'world')")
         return value
 
     @field_validator("qfield")
@@ -560,9 +560,9 @@ class ComplexAllEndpointQuery(BaseModel):
             return value
 
         for i in value:
-            if i not in set(["TITLE", "DESCRIPTION", "CONTENT", "SUMMARY"]):
+            if i not in set(["title", "description", "content", "summary"]):
                 raise ValueError(
-                    "each list item must be one of ('TITLE', 'DESCRIPTION', 'CONTENT', 'SUMMARY')"
+                    "each list item must be one of ('title', 'description', 'content', 'summary')"
                 )
         return value
 

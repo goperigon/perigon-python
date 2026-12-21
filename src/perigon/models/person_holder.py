@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class PersonHolder(BaseModel):
     """
-    People most strongly associated with the story.
+    PersonHolder
     """
 
     wikidata_id: Optional[StrictStr] = Field(

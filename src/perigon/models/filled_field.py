@@ -50,10 +50,18 @@ class FilledField(BaseModel):
     def method_validate_enum(cls, value):
         """Validates the enum"""
         if value not in set(
-            ["WEB_SEARCH", "ARTICLE_SEARCH", "LINKEDIN_POST", "REDDIT_POST", "X_POST"]
+            [
+                "ARTICLE_SEARCH",
+                "INSTAGRAM_POST",
+                "LINKEDIN_POST",
+                "REDDIT_POST",
+                "TIKTOK_POST",
+                "WEB_SEARCH",
+                "X_POST",
+            ]
         ):
             raise ValueError(
-                "must be one of enum values ('WEB_SEARCH', 'ARTICLE_SEARCH', 'LINKEDIN_POST', 'REDDIT_POST', 'X_POST')"
+                "must be one of enum values ('ARTICLE_SEARCH', 'INSTAGRAM_POST', 'LINKEDIN_POST', 'REDDIT_POST', 'TIKTOK_POST', 'WEB_SEARCH', 'X_POST')"
             )
         return value
 

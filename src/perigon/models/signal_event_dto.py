@@ -68,7 +68,7 @@ class SignalEventDto(BaseModel):
     )
     data: Optional[Dict[str, Dict[str, Any]]] = Field(
         default=None,
-        description="Structured event fields defined by the monitor's data schema. May also include standard source fields describing the event's primary source: url, pubDate, authorsByline, language, title, content (Mentions social posts only), and sourceChannel (NEWS, LINKEDIN, REDDIT, or X). These fields are not guaranteed; older events or events whose producer did not supply them may omit any of them.",
+        description="Structured event fields defined by the monitor's data schema. May also include standard source fields describing the event's primary source: url, pubDate, authorsByline, language, title, content (Mentions social posts only), and sourceChannel (NEWS, INSTAGRAM, LINKEDIN, PODCAST, REDDIT, TIKTOK, X, or YOUTUBE). These fields are not guaranteed; older events or events whose producer did not supply them may omit any of them.",
     )
     related_article_ids: Optional[List[StrictStr]] = Field(
         default=None,

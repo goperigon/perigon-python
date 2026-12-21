@@ -32,7 +32,7 @@ class CreateWatchlistParams(BaseModel):
     CreateWatchlistParams
     """
 
-    name: StrictStr = Field(
+    name: Annotated[str, Field(min_length=1, strict=True)] = Field(
         description="Unique name for the watchlist within the organization"
     )
     display_name: Optional[StrictStr] = Field(

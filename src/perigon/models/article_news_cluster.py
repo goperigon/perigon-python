@@ -187,9 +187,14 @@ class ArticleNewsCluster(BaseModel):
     highlights: Optional[Dict[str, List[StrictStr]]] = Field(
         default=None, description="Matched text fragments grouped by story field."
     )
+    unique_sources_count: Optional[StrictInt] = Field(
+        default=None,
+        description="Number of distinct publisher domains represented in the story.",
+        alias="uniqueSourcesCount",
+    )
     source_diversity: Optional[Union[StrictFloat, StrictInt]] = Field(
         default=None,
-        description="Ratio of unique publisher domains to total articles in the story.",
+        description="Ratio of distinct publisher domains to total articles in the story, including reprints (uniqueSourcesCount / totalCount).",
         alias="sourceDiversity",
     )
     __properties: ClassVar[List[str]] = [
@@ -227,6 +232,7 @@ class ArticleNewsCluster(BaseModel):
         "locations",
         "topLocations",
         "highlights",
+        "uniqueSourcesCount",
         "sourceDiversity",
     ]
 
@@ -574,6 +580,14 @@ class ArticleNewsCluster(BaseModel):
         if self.highlights is None and "highlights" in self.model_fields_set:
             _dict["highlights"] = None
 
+        # set to None if unique_sources_count (nullable) is None
+        # and model_fields_set contains the field
+        if (
+            self.unique_sources_count is None
+            and "unique_sources_count" in self.model_fields_set
+        ):
+            _dict["uniqueSourcesCount"] = None
+
         # set to None if source_diversity (nullable) is None
         # and model_fields_set contains the field
         if (
@@ -685,6 +699,7 @@ class ArticleNewsCluster(BaseModel):
                 if obj.get("topLocations") is not None
                 else None,
                 "highlights": obj.get("highlights"),
+                "uniqueSourcesCount": obj.get("uniqueSourcesCount"),
                 "sourceDiversity": obj.get("sourceDiversity"),
             }
         )

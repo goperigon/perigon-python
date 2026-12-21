@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class EntityHolder(BaseModel):
     """
-    Named entities extracted from the article.
+    EntityHolder
     """
 
     data: Optional[StrictStr] = Field(

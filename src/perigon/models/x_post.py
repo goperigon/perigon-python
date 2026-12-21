@@ -43,8 +43,8 @@ class XPost(BaseModel):
     quotes: Optional[StrictInt] = None
     bookmarks: Optional[StrictInt] = None
     media: XPostMedia
-    x_post_id: Optional[StrictStr] = Field(default=None, alias="xPostId")
     x_reposts: Optional[StrictInt] = Field(default=None, alias="xReposts")
+    x_post_id: Optional[StrictStr] = Field(default=None, alias="xPostId")
     __properties: ClassVar[List[str]] = [
         "screenName",
         "text",
@@ -57,8 +57,8 @@ class XPost(BaseModel):
         "quotes",
         "bookmarks",
         "media",
-        "xPostId",
         "xReposts",
+        "xPostId",
     ]
 
     model_config = ConfigDict(
@@ -131,15 +131,15 @@ class XPost(BaseModel):
         if self.bookmarks is None and "bookmarks" in self.model_fields_set:
             _dict["bookmarks"] = None
 
-        # set to None if x_post_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.x_post_id is None and "x_post_id" in self.model_fields_set:
-            _dict["xPostId"] = None
-
         # set to None if x_reposts (nullable) is None
         # and model_fields_set contains the field
         if self.x_reposts is None and "x_reposts" in self.model_fields_set:
             _dict["xReposts"] = None
+
+        # set to None if x_post_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.x_post_id is None and "x_post_id" in self.model_fields_set:
+            _dict["xPostId"] = None
 
         return _dict
 
@@ -167,8 +167,8 @@ class XPost(BaseModel):
                 "media": XPostMedia.from_dict(obj["media"])
                 if obj.get("media") is not None
                 else None,
-                "xPostId": obj.get("xPostId"),
                 "xReposts": obj.get("xReposts"),
+                "xPostId": obj.get("xPostId"),
             }
         )
         return _obj
