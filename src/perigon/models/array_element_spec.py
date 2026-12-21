@@ -21,8 +21,10 @@ from typing import Any, Dict, Optional, Set, Union, cast
 from pydantic import (
     BaseModel,
     ConfigDict,
-    ValidationError,
+    SerializationInfo,
     field_validator,
+    model_serializer,
+    model_validator,
 )
 from typing_extensions import Self
 
@@ -118,6 +120,33 @@ class ArrayElementSpec(BaseModel):
         else:
             super().__init__(**kwargs)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce_oneof_input(cls, data: Any) -> Any:
+        if isinstance(data, cls):
+            return data
+        if isinstance(data, dict):
+            if "actual_instance" in data:
+                return data
+            return {"actual_instance": cls.from_dict(data).actual_instance}
+        if isinstance(data, BaseModel):
+            return {"actual_instance": data}
+        return data
+
+    @model_serializer(mode="plain")
+    def _serialize_oneof_model(self, info: SerializationInfo) -> Any:
+        if self.actual_instance is None:
+            return None
+        if isinstance(self.actual_instance, BaseModel):
+            return self.actual_instance.model_dump(
+                mode=info.mode,
+                by_alias=info.by_alias,
+                exclude_unset=info.exclude_unset,
+                exclude_defaults=info.exclude_defaults,
+                exclude_none=info.exclude_none,
+            )
+        return self.actual_instance
+
     @field_validator("actual_instance")
     def actual_instance_must_validate_oneof(cls, v):
         error_messages = []
@@ -190,84 +219,75 @@ class ArrayElementSpec(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Union[str, Dict[str, Any]]) -> Self:
-        return cls.from_json(json.dumps(obj))
+        if isinstance(obj, str):
+            return cls.from_json(obj)
+        instance = cast(Self, cls.model_construct())
+        # use oneOf discriminator to lookup the data type
+        _discriminator_property = "type"
+        _data_type = obj.get(_discriminator_property)
+        if not _data_type:
+            raise ValueError(
+                f"Failed to lookup data type from the field `{_discriminator_property}` in the input."
+            )
+
+        # check if data type is `BooleanSpec`
+        if _data_type == "BOOLEAN":
+            instance.actual_instance = BooleanSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `DateSpec`
+        if _data_type == "DATE":
+            instance.actual_instance = DateSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `DatetimeSpec`
+        if _data_type == "DATETIME":
+            instance.actual_instance = DatetimeSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `EnumSpec`
+        if _data_type == "ENUM":
+            instance.actual_instance = EnumSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `IntegerProperty`
+        if _data_type == "INTEGER":
+            instance.actual_instance = IntegerProperty.model_validate(obj)
+            return instance
+
+        # check if data type is `NumberProperty`
+        if _data_type == "NUMBER":
+            instance.actual_instance = NumberProperty.model_validate(obj)
+            return instance
+
+        # check if data type is `ObjectSpec`
+        if _data_type == "OBJECT":
+            instance.actual_instance = ObjectSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `StringSpec`
+        if _data_type == "STRING":
+            instance.actual_instance = StringSpec.model_validate(obj)
+            return instance
+
+        # check if data type is `UrlSpec`
+        if _data_type == "URL":
+            instance.actual_instance = UrlSpec.model_validate(obj)
+            return instance
+
+        raise ValueError(
+            f"Unknown discriminator value `{_data_type}` for field `{_discriminator_property}` in ArrayElementSpec."
+        )
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
         """Returns the object represented by the json string"""
-        instance = cast(Self, cls.model_construct())
-        error_messages = []
-        match = 0
-
-        # deserialize data into BooleanSpec
-        try:
-            instance.actual_instance = BooleanSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into DateSpec
-        try:
-            instance.actual_instance = DateSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into DatetimeSpec
-        try:
-            instance.actual_instance = DatetimeSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into EnumSpec
-        try:
-            instance.actual_instance = EnumSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into IntegerProperty
-        try:
-            instance.actual_instance = IntegerProperty.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into NumberProperty
-        try:
-            instance.actual_instance = NumberProperty.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into ObjectSpec
-        try:
-            instance.actual_instance = ObjectSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into StringSpec
-        try:
-            instance.actual_instance = StringSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        # deserialize data into UrlSpec
-        try:
-            instance.actual_instance = UrlSpec.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-
-        if match > 1:
-            # more than 1 match
+        _data = json.loads(json_str)
+        if not isinstance(_data, dict):
             raise ValueError(
-                "Multiple matches found when deserializing the JSON string into ArrayElementSpec with oneOf schemas: BooleanSpec, DateSpec, DatetimeSpec, EnumSpec, IntegerProperty, NumberProperty, ObjectSpec, StringSpec, UrlSpec. Details: "
-                + ", ".join(error_messages)
+                "Expected JSON object when deserializing ArrayElementSpec."
             )
-        elif match == 0:
-            # no match
-            raise ValueError(
-                "No match found when deserializing the JSON string into ArrayElementSpec with oneOf schemas: BooleanSpec, DateSpec, DatetimeSpec, EnumSpec, IntegerProperty, NumberProperty, ObjectSpec, StringSpec, UrlSpec. Details: "
-                + ", ".join(error_messages)
-            )
-        else:
-            return instance
+        return cls.from_dict(_data)
 
     def to_json(self) -> str:
         """Returns the JSON representation of the actual instance"""
