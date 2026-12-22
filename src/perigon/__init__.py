@@ -64,7 +64,6 @@ from perigon.models.contact_point_result import ContactPointResult
 from perigon.models.contact_point_sort_by import ContactPointSortBy
 from perigon.models.contact_point_update_body import ContactPointUpdateBody
 from perigon.models.coordinate import Coordinate
-from perigon.models.coordinate_filter import CoordinateFilter
 from perigon.models.create_source_group_params import CreateSourceGroupParams
 from perigon.models.create_watchlist_params import CreateWatchlistParams
 from perigon.models.credit_summary_dto import CreditSummaryDto

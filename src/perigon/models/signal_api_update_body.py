@@ -49,16 +49,19 @@ class SignalApiUpdateBody(BaseModel):
 
     name: Optional[Annotated[str, Field(min_length=0, strict=True, max_length=256)]] = (
         Field(
-            description="New display name for the monitor. Must be non-blank and at most 256 characters."
+            default=None,
+            description="New display name for the monitor. Must be non-blank and at most 256 characters.",
         )
     )
     classification_type: Optional[StrictStr] = Field(
+        default=None,
         description="New classification behavior. Accepts EVENT, MENTIONS, or TOPIC.",
         alias="classificationType",
     )
     monitoring_objective: Optional[
         Annotated[str, Field(min_length=0, strict=True, max_length=4096)]
     ] = Field(
+        default=None,
         description="New plain-language monitoring objective. Must be non-blank and at most 4,096 characters.",
         alias="monitoringObjective",
     )
@@ -68,11 +71,14 @@ class SignalApiUpdateBody(BaseModel):
         default=None,
         description="New instructions used to guide monitor processing. Limited to 8,192 characters and may be cleared with null.",
     )
-    data_schema: SignalMonitoringPlanDataSchema = Field(alias="dataSchema")
+    data_schema: Optional[SignalMonitoringPlanDataSchema] = Field(
+        default=None, alias="dataSchema"
+    )
     newsletter_config: Optional[SignalMonitoringPlanNewsletterConfig] = Field(
         default=None, alias="newsletterConfig"
     )
     entity_groups: Optional[List[EntityGroup]] = Field(
+        default=None,
         description="Replacement entity groups for the monitor. Send an empty list to remove all groups.",
         alias="entityGroups",
     )
@@ -100,6 +106,7 @@ class SignalApiUpdateBody(BaseModel):
         alias="watchlistId",
     )
     contact_point_ids: Optional[List[UUID]] = Field(
+        default=None,
         description="Replacement UUIDs of verified, non-archived contact points. Send an empty list to remove all contact points.",
         alias="contactPointIds",
     )
@@ -242,6 +249,11 @@ class SignalApiUpdateBody(BaseModel):
         # and model_fields_set contains the field
         if self.prompt is None and "prompt" in self.model_fields_set:
             _dict["prompt"] = None
+
+        # set to None if data_schema (nullable) is None
+        # and model_fields_set contains the field
+        if self.data_schema is None and "data_schema" in self.model_fields_set:
+            _dict["dataSchema"] = None
 
         # set to None if newsletter_config (nullable) is None
         # and model_fields_set contains the field

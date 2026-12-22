@@ -7,7 +7,16 @@ import pytest
 import respx
 
 from perigon import V1Api
-from perigon.models import Journalist, MonitorResult, QuerySearchResult, SummaryBody
+from perigon.models import (
+    Journalist,
+    MonitorResult,
+    QuerySearchResult,
+    SignalApiUpdateBody,
+    SocialInstagramPostSearchResult,
+    SocialXPostSearchResult,
+    StatResult,
+    SummaryBody,
+)
 from perigon.models.summary_search_result import SummarySearchResult
 from tests.samples import sample_json
 
@@ -93,3 +102,50 @@ def test_missing_api_key_omits_authorization() -> None:
         api.search_articles(q="technology")
 
     assert "authorization" not in route.calls.last.request.headers
+
+
+def test_update_monitor_sends_only_partial_fields() -> None:
+    monitor_id = UUID("00000000-0000-0000-0000-000000000001")
+    route = respx.patch(f"https://api.perigon.io/v1/api/monitors/{monitor_id}").mock(
+        return_value=httpx.Response(200, json=sample_json(MonitorResult))
+    )
+
+    with V1Api(api_key="test-key") as api:
+        api.update_monitor_api(
+            uuid=monitor_id,
+            signal_api_update_body=SignalApiUpdateBody(name="Renamed"),
+        )
+
+    assert json.loads(route.calls.last.request.content) == {"name": "Renamed"}
+
+
+def test_defaulted_query_params_can_be_omitted() -> None:
+    ig_route = respx.get("https://api.perigon.io/v1/social/instagram/posts").mock(
+        return_value=httpx.Response(
+            200, json=sample_json(SocialInstagramPostSearchResult)
+        )
+    )
+    x_route = respx.get("https://api.perigon.io/v1/social/x/posts").mock(
+        return_value=httpx.Response(200, json=sample_json(SocialXPostSearchResult))
+    )
+    stories_route = respx.get("https://api.perigon.io/v1/stories/stats").mock(
+        return_value=httpx.Response(200, json=sample_json(StatResult))
+    )
+
+    with V1Api(api_key="test-key") as api:
+        api.search_instagram_posts(keywords=["ai"])
+        api.search_x_posts(q="ai")
+        api.get_story_counts(q="ai")
+
+    ig_params = ig_route.calls.last.request.url.params
+    assert ig_params.get_list("keywords") == ["ai"]
+    assert "matchMode" not in ig_params
+    assert "sort" not in ig_params
+
+    x_params = x_route.calls.last.request.url.params
+    assert x_params["q"] == "ai"
+    assert "searchType" not in x_params
+
+    stories_params = stories_route.calls.last.request.url.params
+    assert stories_params["q"] == "ai"
+    assert "splitBy" not in stories_params

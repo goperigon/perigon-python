@@ -644,7 +644,6 @@ class V1Api:
     # ----------------- get_story_counts (sync) ----------------- #
     def get_story_counts(
         self,
-        split_by: str,
         q: Optional[str] = None,
         name: Optional[str] = None,
         cluster_id: Optional[List[str]] = None,
@@ -684,14 +683,13 @@ class V1Api:
         negative_sentiment_from: Optional[float] = None,
         negative_sentiment_to: Optional[float] = None,
         show_duplicates: Optional[bool] = None,
+        split_by: Optional[str] = None,
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
         Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
-            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range. (required)
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -731,6 +729,8 @@ class V1Api:
             negative_sentiment_from (Optional[float]): Filter stories with an aggregate negative sentiment score greater than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             negative_sentiment_to (Optional[float]): Filter stories with an aggregate negative sentiment score less than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             show_duplicates (Optional[bool]): Boolean. Stories are deduplicated by default. If a story is deduplicated, all future articles are merged into the original story. duplicateOf field contains the original cluster Id. When showDuplicates=true, all stories are shown.
+            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             time_zone (Optional[str]): IANA time zone used to align interval buckets (e.g. America/Chicago). Defaults to UTC. Applies to intervalArticleCounts.
 
         Returns:
@@ -1926,9 +1926,8 @@ class V1Api:
     # ----------------- search_instagram_posts (sync) ----------------- #
     def search_instagram_posts(
         self,
-        match_mode: str,
-        sort: str,
         keywords: Optional[List[str]] = None,
+        match_mode: Optional[str] = None,
         handles: Optional[List[str]] = None,
         exclude_handles: Optional[List[str]] = None,
         language: Optional[str] = None,
@@ -1936,6 +1935,7 @@ class V1Api:
         search_fields: Optional[List[str]] = None,
         exclude_keywords: Optional[List[str]] = None,
         exclude_link_only_matches: Optional[bool] = None,
+        sort: Optional[str] = None,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
         offset: Optional[int] = None,
@@ -1945,11 +1945,9 @@ class V1Api:
         Search Instagram posts and Reels across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching posts with creator details, text excerpts, and engagement metrics when available.
 
         Args:
-            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
-                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
-            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
-                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            match_mode (Optional[str]): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
             handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
             exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
             language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
@@ -1958,6 +1956,8 @@ class V1Api:
                 Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
             exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
             exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            sort (Optional[str]): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
             to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
             offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
@@ -3090,9 +3090,8 @@ class V1Api:
     # ----------------- search_tiktok_posts (sync) ----------------- #
     def search_tiktok_posts(
         self,
-        match_mode: str,
-        sort: str,
         keywords: Optional[List[str]] = None,
+        match_mode: Optional[str] = None,
         handles: Optional[List[str]] = None,
         exclude_handles: Optional[List[str]] = None,
         language: Optional[str] = None,
@@ -3100,6 +3099,7 @@ class V1Api:
         search_fields: Optional[List[str]] = None,
         exclude_keywords: Optional[List[str]] = None,
         exclude_link_only_matches: Optional[bool] = None,
+        sort: Optional[str] = None,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
         offset: Optional[int] = None,
@@ -3109,11 +3109,9 @@ class V1Api:
         Search TikTok posts across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching videos and photo posts with creator details, text excerpts, and engagement metrics when available.
 
         Args:
-            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
-                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
-            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
-                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            match_mode (Optional[str]): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
             handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
             exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
             language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
@@ -3122,6 +3120,8 @@ class V1Api:
                 Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
             exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
             exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            sort (Optional[str]): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
             to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
             offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
@@ -3342,14 +3342,14 @@ class V1Api:
 
     # ----------------- search_x_posts (sync) ----------------- #
     def search_x_posts(
-        self, q: str, search_type: str, cursor: Optional[str] = None
+        self, q: str, search_type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialXPostSearchResult:
         """
         Search posts on X using keywords, hashtags, account operators, or exact phrases, and select top, latest, or media results. Retrieve post text, author handles, timestamps, media links, and engagement metrics when available.
 
         Args:
             q (str): Search query. Supports X search operators, e.g. `from:perigon`, `#ai` or `\"exact phrase\"`. (required)
-            search_type (str): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts. (required)
+            search_type (Optional[str]): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts.
                 Allowed values: &#39;TOP&#39;, &#39;LATEST&#39;, &#39;MEDIA&#39;
             cursor (Optional[str]): `nextCursor` from the previous page.
 
@@ -4077,7 +4077,6 @@ class AsyncV1Api:
     # ----------------- get_story_counts (async) ----------------- #
     async def get_story_counts(
         self,
-        split_by: str,
         q: Optional[str] = None,
         name: Optional[str] = None,
         cluster_id: Optional[List[str]] = None,
@@ -4117,14 +4116,13 @@ class AsyncV1Api:
         negative_sentiment_from: Optional[float] = None,
         negative_sentiment_to: Optional[float] = None,
         show_duplicates: Optional[bool] = None,
+        split_by: Optional[str] = None,
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
         Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
-            split_by (str): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range. (required)
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -4164,6 +4162,8 @@ class AsyncV1Api:
             negative_sentiment_from (Optional[float]): Filter stories with an aggregate negative sentiment score greater than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             negative_sentiment_to (Optional[float]): Filter stories with an aggregate negative sentiment score less than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             show_duplicates (Optional[bool]): Boolean. Stories are deduplicated by default. If a story is deduplicated, all future articles are merged into the original story. duplicateOf field contains the original cluster Id. When showDuplicates=true, all stories are shown.
+            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             time_zone (Optional[str]): IANA time zone used to align interval buckets (e.g. America/Chicago). Defaults to UTC. Applies to intervalArticleCounts.
 
         Returns:
@@ -5343,9 +5343,8 @@ class AsyncV1Api:
     # ----------------- search_instagram_posts (async) ----------------- #
     async def search_instagram_posts(
         self,
-        match_mode: str,
-        sort: str,
         keywords: Optional[List[str]] = None,
+        match_mode: Optional[str] = None,
         handles: Optional[List[str]] = None,
         exclude_handles: Optional[List[str]] = None,
         language: Optional[str] = None,
@@ -5353,6 +5352,7 @@ class AsyncV1Api:
         search_fields: Optional[List[str]] = None,
         exclude_keywords: Optional[List[str]] = None,
         exclude_link_only_matches: Optional[bool] = None,
+        sort: Optional[str] = None,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
         offset: Optional[int] = None,
@@ -5362,11 +5362,9 @@ class AsyncV1Api:
         Search Instagram posts and Reels across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching posts with creator details, text excerpts, and engagement metrics when available.
 
         Args:
-            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
-                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
-            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
-                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            match_mode (Optional[str]): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
             handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
             exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
             language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
@@ -5375,6 +5373,8 @@ class AsyncV1Api:
                 Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
             exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
             exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            sort (Optional[str]): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
             to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
             offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
@@ -6498,9 +6498,8 @@ class AsyncV1Api:
     # ----------------- search_tiktok_posts (async) ----------------- #
     async def search_tiktok_posts(
         self,
-        match_mode: str,
-        sort: str,
         keywords: Optional[List[str]] = None,
+        match_mode: Optional[str] = None,
         handles: Optional[List[str]] = None,
         exclude_handles: Optional[List[str]] = None,
         language: Optional[str] = None,
@@ -6508,6 +6507,7 @@ class AsyncV1Api:
         search_fields: Optional[List[str]] = None,
         exclude_keywords: Optional[List[str]] = None,
         exclude_link_only_matches: Optional[bool] = None,
+        sort: Optional[str] = None,
         var_from: Optional[datetime] = None,
         to: Optional[datetime] = None,
         offset: Optional[int] = None,
@@ -6517,11 +6517,9 @@ class AsyncV1Api:
         Search TikTok posts across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching videos and photo posts with creator details, text excerpts, and engagement metrics when available.
 
         Args:
-            match_mode (str): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase. (required)
-                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
-            sort (str): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`. (required)
-                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             keywords (Optional[List[str]]): Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+            match_mode (Optional[str]): `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+                Allowed values: &#39;ALL_WORDS&#39;, &#39;EXACT_PHRASE&#39;
             handles (Optional[List[str]]): Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
             exclude_handles (Optional[List[str]]): Exclude posts published by these account handles (without `@`, up to 250).
             language (Optional[str]): Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
@@ -6530,6 +6528,8 @@ class AsyncV1Api:
                 Allowed values: &#39;CAPTION&#39;, &#39;TRANSCRIPT&#39;, &#39;ON_SCREEN_TEXT&#39;, &#39;HASHTAGS&#39;
             exclude_keywords (Optional[List[str]]): Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
             exclude_link_only_matches (Optional[bool]): When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+            sort (Optional[str]): Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+                Allowed values: &#39;PUBLISHED_AT&#39;, &#39;VIEWS&#39;, &#39;LIKES&#39;, &#39;FOLLOWERS&#39;
             var_from (Optional[datetime]): Only return posts published at or after this ISO 8601 date or time.
             to (Optional[datetime]): Only return posts published at or before this ISO 8601 date or time.
             offset (Optional[int]): Number of posts to skip. Use `nextOffset` from the previous page.
@@ -6747,14 +6747,14 @@ class AsyncV1Api:
 
     # ----------------- search_x_posts (async) ----------------- #
     async def search_x_posts(
-        self, q: str, search_type: str, cursor: Optional[str] = None
+        self, q: str, search_type: Optional[str] = None, cursor: Optional[str] = None
     ) -> SocialXPostSearchResult:
         """
         Search posts on X using keywords, hashtags, account operators, or exact phrases, and select top, latest, or media results. Retrieve post text, author handles, timestamps, media links, and engagement metrics when available.
 
         Args:
             q (str): Search query. Supports X search operators, e.g. `from:perigon`, `#ai` or `\"exact phrase\"`. (required)
-            search_type (str): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts. (required)
+            search_type (Optional[str]): Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts.
                 Allowed values: &#39;TOP&#39;, &#39;LATEST&#39;, &#39;MEDIA&#39;
             cursor (Optional[str]): `nextCursor` from the previous page.
 
