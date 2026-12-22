@@ -111,16 +111,22 @@ class WikidataPoliticalPartyHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "wikidataId": obj.get("wikidataId"),
-                "label": obj.get("label"),
-                "startTime": WikidataDateHolder.from_dict(obj["startTime"])
-                if obj.get("startTime") is not None
-                else None,
-                "endTime": WikidataDateHolder.from_dict(obj["endTime"])
-                if obj.get("endTime") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "label" in obj:
+            _data["label"] = obj["label"]
+        if "startTime" in obj:
+            _data["startTime"] = (
+                WikidataDateHolder.from_dict(obj["startTime"])
+                if obj["startTime"] is not None
+                else None
+            )
+        if "endTime" in obj:
+            _data["endTime"] = (
+                WikidataDateHolder.from_dict(obj["endTime"])
+                if obj["endTime"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

@@ -137,14 +137,18 @@ class SignalNewsletterStoryPartialDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "slug": obj.get("slug"),
-                "url": obj.get("url"),
-                "title": obj.get("title"),
-                "sourceFavicon": obj.get("sourceFavicon"),
-                "updatedAt": obj.get("updatedAt"),
-                "createdAt": obj.get("createdAt"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "slug" in obj:
+            _data["slug"] = obj["slug"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "sourceFavicon" in obj:
+            _data["sourceFavicon"] = obj["sourceFavicon"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        _obj = cls.model_validate(_data)
         return _obj

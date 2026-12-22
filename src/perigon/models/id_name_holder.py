@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class IdNameHolder(BaseModel):
     """
-    Known journalist records matched to the article byline.
+    IdNameHolder
     """
 
     id: Optional[StrictStr] = Field(
@@ -95,5 +95,10 @@ class IdNameHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"id": obj.get("id"), "name": obj.get("name")})
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -324,57 +324,84 @@ class Source(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "domain": obj.get("domain"),
-                "name": obj.get("name"),
-                "primaryRecordId": obj.get("primaryRecordId"),
-                "updatedAt": obj.get("updatedAt"),
-                "altNames": obj.get("altNames"),
-                "description": obj.get("description"),
-                "avgMonthlyPosts": obj.get("avgMonthlyPosts"),
-                "paywall": obj.get("paywall"),
-                "location": SourceLocation.from_dict(obj["location"])
-                if obj.get("location") is not None
-                else None,
-                "topCategories": [
-                    SourceTopStatHolder.from_dict(_item)
-                    for _item in obj["topCategories"]
-                ]
-                if obj.get("topCategories") is not None
-                else None,
-                "topTopics": [
-                    SourceTopStatHolder.from_dict(_item) for _item in obj["topTopics"]
-                ]
-                if obj.get("topTopics") is not None
-                else None,
-                "topCountries": [
-                    SourceTopStatHolder.from_dict(_item)
-                    for _item in obj["topCountries"]
-                ]
-                if obj.get("topCountries") is not None
-                else None,
-                "topLabels": [
-                    SourceTopStatHolder.from_dict(_item) for _item in obj["topLabels"]
-                ]
-                if obj.get("topLabels") is not None
-                else None,
-                "avgBiasRating": obj.get("avgBiasRating"),
-                "adFontesBiasRating": obj.get("adFontesBiasRating"),
-                "allSidesBiasRating": obj.get("allSidesBiasRating"),
-                "mbfcBiasRating": obj.get("mbfcBiasRating"),
-                "monthlyVisits": obj.get("monthlyVisits"),
-                "globalRank": obj.get("globalRank"),
-                "logoLarge": ImageHolder.from_dict(obj["logoLarge"])
-                if obj.get("logoLarge") is not None
-                else None,
-                "logoFavIcon": ImageHolder.from_dict(obj["logoFavIcon"])
-                if obj.get("logoFavIcon") is not None
-                else None,
-                "logoSquare": ImageHolder.from_dict(obj["logoSquare"])
-                if obj.get("logoSquare") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "domain" in obj:
+            _data["domain"] = obj["domain"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "primaryRecordId" in obj:
+            _data["primaryRecordId"] = obj["primaryRecordId"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "altNames" in obj:
+            _data["altNames"] = obj["altNames"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "avgMonthlyPosts" in obj:
+            _data["avgMonthlyPosts"] = obj["avgMonthlyPosts"]
+        if "paywall" in obj:
+            _data["paywall"] = obj["paywall"]
+        if "location" in obj:
+            _data["location"] = (
+                SourceLocation.from_dict(obj["location"])
+                if obj["location"] is not None
+                else None
+            )
+        if "topCategories" in obj:
+            _data["topCategories"] = (
+                [SourceTopStatHolder.from_dict(_item) for _item in obj["topCategories"]]
+                if obj["topCategories"] is not None
+                else None
+            )
+        if "topTopics" in obj:
+            _data["topTopics"] = (
+                [SourceTopStatHolder.from_dict(_item) for _item in obj["topTopics"]]
+                if obj["topTopics"] is not None
+                else None
+            )
+        if "topCountries" in obj:
+            _data["topCountries"] = (
+                [SourceTopStatHolder.from_dict(_item) for _item in obj["topCountries"]]
+                if obj["topCountries"] is not None
+                else None
+            )
+        if "topLabels" in obj:
+            _data["topLabels"] = (
+                [SourceTopStatHolder.from_dict(_item) for _item in obj["topLabels"]]
+                if obj["topLabels"] is not None
+                else None
+            )
+        if "avgBiasRating" in obj:
+            _data["avgBiasRating"] = obj["avgBiasRating"]
+        if "adFontesBiasRating" in obj:
+            _data["adFontesBiasRating"] = obj["adFontesBiasRating"]
+        if "allSidesBiasRating" in obj:
+            _data["allSidesBiasRating"] = obj["allSidesBiasRating"]
+        if "mbfcBiasRating" in obj:
+            _data["mbfcBiasRating"] = obj["mbfcBiasRating"]
+        if "monthlyVisits" in obj:
+            _data["monthlyVisits"] = obj["monthlyVisits"]
+        if "globalRank" in obj:
+            _data["globalRank"] = obj["globalRank"]
+        if "logoLarge" in obj:
+            _data["logoLarge"] = (
+                ImageHolder.from_dict(obj["logoLarge"])
+                if obj["logoLarge"] is not None
+                else None
+            )
+        if "logoFavIcon" in obj:
+            _data["logoFavIcon"] = (
+                ImageHolder.from_dict(obj["logoFavIcon"])
+                if obj["logoFavIcon"] is not None
+                else None
+            )
+        if "logoSquare" in obj:
+            _data["logoSquare"] = (
+                ImageHolder.from_dict(obj["logoSquare"])
+                if obj["logoSquare"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

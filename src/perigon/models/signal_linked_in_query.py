@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
+from perigon.models.social_query_value import SocialQueryValue
+
 
 class SignalLinkedInQuery(BaseModel):
     """
@@ -30,11 +32,22 @@ class SignalLinkedInQuery(BaseModel):
     """
 
     version: StrictStr
-    keyword: StrictStr
+    keyword: Optional[SocialQueryValue] = None
     content_type: Optional[StrictStr] = Field(default=None, alias="contentType")
     author_title: Optional[StrictStr] = Field(default=None, alias="authorTitle")
     mentions_organization: Optional[List[StrictInt]] = Field(
         default=None, alias="mentionsOrganization"
+    )
+    from_member: Optional[List[StrictStr]] = Field(default=None, alias="fromMember")
+    from_company: Optional[List[StrictInt]] = Field(default=None, alias="fromCompany")
+    mentions_member: Optional[List[StrictStr]] = Field(
+        default=None, alias="mentionsMember"
+    )
+    author_company: Optional[List[StrictInt]] = Field(
+        default=None, alias="authorCompany"
+    )
+    author_industry: Optional[List[StrictInt]] = Field(
+        default=None, alias="authorIndustry"
     )
     __properties: ClassVar[List[str]] = [
         "version",
@@ -42,6 +55,11 @@ class SignalLinkedInQuery(BaseModel):
         "contentType",
         "authorTitle",
         "mentionsOrganization",
+        "fromMember",
+        "fromCompany",
+        "mentionsMember",
+        "authorCompany",
+        "authorIndustry",
     ]
 
     @field_validator("version")
@@ -100,6 +118,11 @@ class SignalLinkedInQuery(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if keyword (nullable) is None
+        # and model_fields_set contains the field
+        if self.keyword is None and "keyword" in self.model_fields_set:
+            _dict["keyword"] = None
+
         # set to None if content_type (nullable) is None
         # and model_fields_set contains the field
         if self.content_type is None and "content_type" in self.model_fields_set:
@@ -118,6 +141,31 @@ class SignalLinkedInQuery(BaseModel):
         ):
             _dict["mentionsOrganization"] = None
 
+        # set to None if from_member (nullable) is None
+        # and model_fields_set contains the field
+        if self.from_member is None and "from_member" in self.model_fields_set:
+            _dict["fromMember"] = None
+
+        # set to None if from_company (nullable) is None
+        # and model_fields_set contains the field
+        if self.from_company is None and "from_company" in self.model_fields_set:
+            _dict["fromCompany"] = None
+
+        # set to None if mentions_member (nullable) is None
+        # and model_fields_set contains the field
+        if self.mentions_member is None and "mentions_member" in self.model_fields_set:
+            _dict["mentionsMember"] = None
+
+        # set to None if author_company (nullable) is None
+        # and model_fields_set contains the field
+        if self.author_company is None and "author_company" in self.model_fields_set:
+            _dict["authorCompany"] = None
+
+        # set to None if author_industry (nullable) is None
+        # and model_fields_set contains the field
+        if self.author_industry is None and "author_industry" in self.model_fields_set:
+            _dict["authorIndustry"] = None
+
         return _dict
 
     @classmethod
@@ -129,13 +177,26 @@ class SignalLinkedInQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "keyword": obj.get("keyword"),
-                "contentType": obj.get("contentType"),
-                "authorTitle": obj.get("authorTitle"),
-                "mentionsOrganization": obj.get("mentionsOrganization"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "keyword" in obj:
+            _data["keyword"] = obj["keyword"]
+        if "contentType" in obj:
+            _data["contentType"] = obj["contentType"]
+        if "authorTitle" in obj:
+            _data["authorTitle"] = obj["authorTitle"]
+        if "mentionsOrganization" in obj:
+            _data["mentionsOrganization"] = obj["mentionsOrganization"]
+        if "fromMember" in obj:
+            _data["fromMember"] = obj["fromMember"]
+        if "fromCompany" in obj:
+            _data["fromCompany"] = obj["fromCompany"]
+        if "mentionsMember" in obj:
+            _data["mentionsMember"] = obj["mentionsMember"]
+        if "authorCompany" in obj:
+            _data["authorCompany"] = obj["authorCompany"]
+        if "authorIndustry" in obj:
+            _data["authorIndustry"] = obj["authorIndustry"]
+        _obj = cls.model_validate(_data)
         return _obj

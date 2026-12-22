@@ -128,15 +128,20 @@ class SourceLocation(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "country": obj.get("country"),
-                "state": obj.get("state"),
-                "county": obj.get("county"),
-                "city": obj.get("city"),
-                "coordinates": Coordinate.from_dict(obj["coordinates"])
-                if obj.get("coordinates") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "county" in obj:
+            _data["county"] = obj["county"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "coordinates" in obj:
+            _data["coordinates"] = (
+                Coordinate.from_dict(obj["coordinates"])
+                if obj["coordinates"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

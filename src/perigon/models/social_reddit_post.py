@@ -303,36 +303,62 @@ class SocialRedditPost(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "fullname": obj.get("fullname"),
-                "title": obj.get("title"),
-                "text": obj.get("text"),
-                "author": obj.get("author"),
-                "subreddit": obj.get("subreddit"),
-                "subredditPrefixed": obj.get("subredditPrefixed"),
-                "subredditSubscribers": obj.get("subredditSubscribers"),
-                "url": obj.get("url"),
-                "linkUrl": obj.get("linkUrl"),
-                "domain": obj.get("domain"),
-                "flair": obj.get("flair"),
-                "postHint": obj.get("postHint"),
-                "score": obj.get("score"),
-                "upvotes": obj.get("upvotes"),
-                "upvoteRatio": obj.get("upvoteRatio"),
-                "numComments": obj.get("numComments"),
-                "numCrossposts": obj.get("numCrossposts"),
-                "totalAwardsReceived": obj.get("totalAwardsReceived"),
-                "createdAt": obj.get("createdAt"),
-                "isVideo": obj.get("isVideo"),
-                "isSelf": obj.get("isSelf"),
-                "over18": obj.get("over18"),
-                "spoiler": obj.get("spoiler"),
-                "stickied": obj.get("stickied"),
-                "locked": obj.get("locked"),
-                "archived": obj.get("archived"),
-                "thumbnail": obj.get("thumbnail"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "fullname" in obj:
+            _data["fullname"] = obj["fullname"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        if "author" in obj:
+            _data["author"] = obj["author"]
+        if "subreddit" in obj:
+            _data["subreddit"] = obj["subreddit"]
+        if "subredditPrefixed" in obj:
+            _data["subredditPrefixed"] = obj["subredditPrefixed"]
+        if "subredditSubscribers" in obj:
+            _data["subredditSubscribers"] = obj["subredditSubscribers"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "linkUrl" in obj:
+            _data["linkUrl"] = obj["linkUrl"]
+        if "domain" in obj:
+            _data["domain"] = obj["domain"]
+        if "flair" in obj:
+            _data["flair"] = obj["flair"]
+        if "postHint" in obj:
+            _data["postHint"] = obj["postHint"]
+        if "score" in obj:
+            _data["score"] = obj["score"]
+        if "upvotes" in obj:
+            _data["upvotes"] = obj["upvotes"]
+        if "upvoteRatio" in obj:
+            _data["upvoteRatio"] = obj["upvoteRatio"]
+        if "numComments" in obj:
+            _data["numComments"] = obj["numComments"]
+        if "numCrossposts" in obj:
+            _data["numCrossposts"] = obj["numCrossposts"]
+        if "totalAwardsReceived" in obj:
+            _data["totalAwardsReceived"] = obj["totalAwardsReceived"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "isVideo" in obj:
+            _data["isVideo"] = obj["isVideo"]
+        if "isSelf" in obj:
+            _data["isSelf"] = obj["isSelf"]
+        if "over18" in obj:
+            _data["over18"] = obj["over18"]
+        if "spoiler" in obj:
+            _data["spoiler"] = obj["spoiler"]
+        if "stickied" in obj:
+            _data["stickied"] = obj["stickied"]
+        if "locked" in obj:
+            _data["locked"] = obj["locked"]
+        if "archived" in obj:
+            _data["archived"] = obj["archived"]
+        if "thumbnail" in obj:
+            _data["thumbnail"] = obj["thumbnail"]
+        _obj = cls.model_validate(_data)
         return _obj

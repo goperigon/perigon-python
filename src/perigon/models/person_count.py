@@ -103,11 +103,12 @@ class PersonCount(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "wikidataId": obj.get("wikidataId"),
-                "name": obj.get("name"),
-                "count": obj.get("count"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "count" in obj:
+            _data["count"] = obj["count"]
+        _obj = cls.model_validate(_data)
         return _obj

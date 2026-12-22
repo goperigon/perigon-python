@@ -549,8 +549,8 @@ class ComplexAllEndpointQuery(BaseModel):
         if value is None:
             return value
 
-        if value not in set(["ALL", "LOCAL", "WORLD"]):
-            raise ValueError("must be one of enum values ('ALL', 'LOCAL', 'WORLD')")
+        if value not in set(["all", "local", "world"]):
+            raise ValueError("must be one of enum values ('all', 'local', 'world')")
         return value
 
     @field_validator("qfield")
@@ -560,9 +560,9 @@ class ComplexAllEndpointQuery(BaseModel):
             return value
 
         for i in value:
-            if i not in set(["TITLE", "DESCRIPTION", "CONTENT", "SUMMARY"]):
+            if i not in set(["title", "description", "content", "summary"]):
                 raise ValueError(
-                    "each list item must be one of ('TITLE', 'DESCRIPTION', 'CONTENT', 'SUMMARY')"
+                    "each list item must be one of ('title', 'description', 'content', 'summary')"
                 )
         return value
 
@@ -1143,97 +1143,184 @@ class ComplexAllEndpointQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "q": obj.get("q"),
-                "url": obj.get("url"),
-                "imageUrl": obj.get("imageUrl"),
-                "title": obj.get("title"),
-                "content": obj.get("content"),
-                "desc": obj.get("desc"),
-                "articleId": obj.get("articleId"),
-                "clusterId": obj.get("clusterId"),
-                "reprintGroupId": obj.get("reprintGroupId"),
-                "journalistId": obj.get("journalistId"),
-                "medium": obj.get("medium"),
-                "sourceGroup": obj.get("sourceGroup"),
-                "excludeSourceGroup": obj.get("excludeSourceGroup"),
-                "source": obj.get("source"),
-                "excludeSource": obj.get("excludeSource"),
-                "country": obj.get("country"),
-                "excludeCountry": obj.get("excludeCountry"),
-                "language": obj.get("language"),
-                "excludeLanguage": obj.get("excludeLanguage"),
-                "label": obj.get("label"),
-                "excludeLabel": obj.get("excludeLabel"),
-                "byline": obj.get("byline"),
-                "bylineQ": obj.get("bylineQ"),
-                "summary": obj.get("summary"),
-                "watchlist": obj.get("watchlist"),
-                "excludeWatchlist": obj.get("excludeWatchlist"),
-                "excludeJournalistId": obj.get("excludeJournalistId"),
-                "excludeSourceCity": obj.get("excludeSourceCity"),
-                "excludeSourceState": obj.get("excludeSourceState"),
-                "lat": obj.get("lat"),
-                "lon": obj.get("lon"),
-                "maxDistance": obj.get("maxDistance"),
-                "sourceLat": obj.get("sourceLat"),
-                "sourceLon": obj.get("sourceLon"),
-                "sourceMaxDistance": obj.get("sourceMaxDistance"),
-                "minWordCount": obj.get("minWordCount"),
-                "maxWordCount": obj.get("maxWordCount"),
-                "eventType": obj.get("eventType"),
-                "extractorName": obj.get("extractorName"),
-                "excludeExtractorName": obj.get("excludeExtractorName"),
-                "excludeSourceCountry": obj.get("excludeSourceCountry"),
-                "excludeSourceCounty": obj.get("excludeSourceCounty"),
-                "author": obj.get("author"),
-                "excludeAuthor": obj.get("excludeAuthor"),
-                "topic": obj.get("topic"),
-                "excludeTopic": obj.get("excludeTopic"),
-                "category": obj.get("category"),
-                "taxonomy": obj.get("taxonomy"),
-                "prefixTaxonomy": obj.get("prefixTaxonomy"),
-                "companyId": obj.get("companyId"),
-                "companyName": obj.get("companyName"),
-                "companyDomain": obj.get("companyDomain"),
-                "companySymbol": obj.get("companySymbol"),
-                "excludeCompanyId": obj.get("excludeCompanyId"),
-                "excludeCompanyDomain": obj.get("excludeCompanyDomain"),
-                "excludeCompanySymbol": obj.get("excludeCompanySymbol"),
-                "personWikidataId": obj.get("personWikidataId"),
-                "personName": obj.get("personName"),
-                "excludePersonWikidataId": obj.get("excludePersonWikidataId"),
-                "excludePersonName": obj.get("excludePersonName"),
-                "linkTo": obj.get("linkTo"),
-                "locationsCountry": obj.get("locationsCountry"),
-                "state": obj.get("state"),
-                "city": obj.get("city"),
-                "area": obj.get("area"),
-                "county": obj.get("county"),
-                "sourceCountry": obj.get("sourceCountry"),
-                "sourceState": obj.get("sourceState"),
-                "sourceCounty": obj.get("sourceCounty"),
-                "sourceCity": obj.get("sourceCity"),
-                "excludeLocationsCountry": obj.get("excludeLocationsCountry"),
-                "excludeState": obj.get("excludeState"),
-                "excludeCounty": obj.get("excludeCounty"),
-                "excludeCity": obj.get("excludeCity"),
-                "excludeArea": obj.get("excludeArea"),
-                "location": obj.get("location"),
-                "sourceLocation": obj.get("sourceLocation"),
-                "excludeCategory": obj.get("excludeCategory"),
-                "excludeTaxonomy": obj.get("excludeTaxonomy"),
-                "positiveSentimentFrom": obj.get("positiveSentimentFrom"),
-                "positiveSentimentTo": obj.get("positiveSentimentTo"),
-                "negativeSentimentFrom": obj.get("negativeSentimentFrom"),
-                "negativeSentimentTo": obj.get("negativeSentimentTo"),
-                "neutralSentimentFrom": obj.get("neutralSentimentFrom"),
-                "neutralSentimentTo": obj.get("neutralSentimentTo"),
-                "searchTranslation": obj.get("searchTranslation"),
-                "paywall": obj.get("paywall"),
-                "type": obj.get("type"),
-                "qfield": obj.get("qfield"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "q" in obj:
+            _data["q"] = obj["q"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "imageUrl" in obj:
+            _data["imageUrl"] = obj["imageUrl"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "content" in obj:
+            _data["content"] = obj["content"]
+        if "desc" in obj:
+            _data["desc"] = obj["desc"]
+        if "articleId" in obj:
+            _data["articleId"] = obj["articleId"]
+        if "clusterId" in obj:
+            _data["clusterId"] = obj["clusterId"]
+        if "reprintGroupId" in obj:
+            _data["reprintGroupId"] = obj["reprintGroupId"]
+        if "journalistId" in obj:
+            _data["journalistId"] = obj["journalistId"]
+        if "medium" in obj:
+            _data["medium"] = obj["medium"]
+        if "sourceGroup" in obj:
+            _data["sourceGroup"] = obj["sourceGroup"]
+        if "excludeSourceGroup" in obj:
+            _data["excludeSourceGroup"] = obj["excludeSourceGroup"]
+        if "source" in obj:
+            _data["source"] = obj["source"]
+        if "excludeSource" in obj:
+            _data["excludeSource"] = obj["excludeSource"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "excludeCountry" in obj:
+            _data["excludeCountry"] = obj["excludeCountry"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "excludeLanguage" in obj:
+            _data["excludeLanguage"] = obj["excludeLanguage"]
+        if "label" in obj:
+            _data["label"] = obj["label"]
+        if "excludeLabel" in obj:
+            _data["excludeLabel"] = obj["excludeLabel"]
+        if "byline" in obj:
+            _data["byline"] = obj["byline"]
+        if "bylineQ" in obj:
+            _data["bylineQ"] = obj["bylineQ"]
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "watchlist" in obj:
+            _data["watchlist"] = obj["watchlist"]
+        if "excludeWatchlist" in obj:
+            _data["excludeWatchlist"] = obj["excludeWatchlist"]
+        if "excludeJournalistId" in obj:
+            _data["excludeJournalistId"] = obj["excludeJournalistId"]
+        if "excludeSourceCity" in obj:
+            _data["excludeSourceCity"] = obj["excludeSourceCity"]
+        if "excludeSourceState" in obj:
+            _data["excludeSourceState"] = obj["excludeSourceState"]
+        if "lat" in obj:
+            _data["lat"] = obj["lat"]
+        if "lon" in obj:
+            _data["lon"] = obj["lon"]
+        if "maxDistance" in obj:
+            _data["maxDistance"] = obj["maxDistance"]
+        if "sourceLat" in obj:
+            _data["sourceLat"] = obj["sourceLat"]
+        if "sourceLon" in obj:
+            _data["sourceLon"] = obj["sourceLon"]
+        if "sourceMaxDistance" in obj:
+            _data["sourceMaxDistance"] = obj["sourceMaxDistance"]
+        if "minWordCount" in obj:
+            _data["minWordCount"] = obj["minWordCount"]
+        if "maxWordCount" in obj:
+            _data["maxWordCount"] = obj["maxWordCount"]
+        if "eventType" in obj:
+            _data["eventType"] = obj["eventType"]
+        if "extractorName" in obj:
+            _data["extractorName"] = obj["extractorName"]
+        if "excludeExtractorName" in obj:
+            _data["excludeExtractorName"] = obj["excludeExtractorName"]
+        if "excludeSourceCountry" in obj:
+            _data["excludeSourceCountry"] = obj["excludeSourceCountry"]
+        if "excludeSourceCounty" in obj:
+            _data["excludeSourceCounty"] = obj["excludeSourceCounty"]
+        if "author" in obj:
+            _data["author"] = obj["author"]
+        if "excludeAuthor" in obj:
+            _data["excludeAuthor"] = obj["excludeAuthor"]
+        if "topic" in obj:
+            _data["topic"] = obj["topic"]
+        if "excludeTopic" in obj:
+            _data["excludeTopic"] = obj["excludeTopic"]
+        if "category" in obj:
+            _data["category"] = obj["category"]
+        if "taxonomy" in obj:
+            _data["taxonomy"] = obj["taxonomy"]
+        if "prefixTaxonomy" in obj:
+            _data["prefixTaxonomy"] = obj["prefixTaxonomy"]
+        if "companyId" in obj:
+            _data["companyId"] = obj["companyId"]
+        if "companyName" in obj:
+            _data["companyName"] = obj["companyName"]
+        if "companyDomain" in obj:
+            _data["companyDomain"] = obj["companyDomain"]
+        if "companySymbol" in obj:
+            _data["companySymbol"] = obj["companySymbol"]
+        if "excludeCompanyId" in obj:
+            _data["excludeCompanyId"] = obj["excludeCompanyId"]
+        if "excludeCompanyDomain" in obj:
+            _data["excludeCompanyDomain"] = obj["excludeCompanyDomain"]
+        if "excludeCompanySymbol" in obj:
+            _data["excludeCompanySymbol"] = obj["excludeCompanySymbol"]
+        if "personWikidataId" in obj:
+            _data["personWikidataId"] = obj["personWikidataId"]
+        if "personName" in obj:
+            _data["personName"] = obj["personName"]
+        if "excludePersonWikidataId" in obj:
+            _data["excludePersonWikidataId"] = obj["excludePersonWikidataId"]
+        if "excludePersonName" in obj:
+            _data["excludePersonName"] = obj["excludePersonName"]
+        if "linkTo" in obj:
+            _data["linkTo"] = obj["linkTo"]
+        if "locationsCountry" in obj:
+            _data["locationsCountry"] = obj["locationsCountry"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "area" in obj:
+            _data["area"] = obj["area"]
+        if "county" in obj:
+            _data["county"] = obj["county"]
+        if "sourceCountry" in obj:
+            _data["sourceCountry"] = obj["sourceCountry"]
+        if "sourceState" in obj:
+            _data["sourceState"] = obj["sourceState"]
+        if "sourceCounty" in obj:
+            _data["sourceCounty"] = obj["sourceCounty"]
+        if "sourceCity" in obj:
+            _data["sourceCity"] = obj["sourceCity"]
+        if "excludeLocationsCountry" in obj:
+            _data["excludeLocationsCountry"] = obj["excludeLocationsCountry"]
+        if "excludeState" in obj:
+            _data["excludeState"] = obj["excludeState"]
+        if "excludeCounty" in obj:
+            _data["excludeCounty"] = obj["excludeCounty"]
+        if "excludeCity" in obj:
+            _data["excludeCity"] = obj["excludeCity"]
+        if "excludeArea" in obj:
+            _data["excludeArea"] = obj["excludeArea"]
+        if "location" in obj:
+            _data["location"] = obj["location"]
+        if "sourceLocation" in obj:
+            _data["sourceLocation"] = obj["sourceLocation"]
+        if "excludeCategory" in obj:
+            _data["excludeCategory"] = obj["excludeCategory"]
+        if "excludeTaxonomy" in obj:
+            _data["excludeTaxonomy"] = obj["excludeTaxonomy"]
+        if "positiveSentimentFrom" in obj:
+            _data["positiveSentimentFrom"] = obj["positiveSentimentFrom"]
+        if "positiveSentimentTo" in obj:
+            _data["positiveSentimentTo"] = obj["positiveSentimentTo"]
+        if "negativeSentimentFrom" in obj:
+            _data["negativeSentimentFrom"] = obj["negativeSentimentFrom"]
+        if "negativeSentimentTo" in obj:
+            _data["negativeSentimentTo"] = obj["negativeSentimentTo"]
+        if "neutralSentimentFrom" in obj:
+            _data["neutralSentimentFrom"] = obj["neutralSentimentFrom"]
+        if "neutralSentimentTo" in obj:
+            _data["neutralSentimentTo"] = obj["neutralSentimentTo"]
+        if "searchTranslation" in obj:
+            _data["searchTranslation"] = obj["searchTranslation"]
+        if "paywall" in obj:
+            _data["paywall"] = obj["paywall"]
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "qfield" in obj:
+            _data["qfield"] = obj["qfield"]
+        _obj = cls.model_validate(_data)
         return _obj

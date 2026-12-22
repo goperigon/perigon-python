@@ -136,13 +136,16 @@ class ApiKeyStatus(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "keyPreview": obj.get("keyPreview"),
-                "valid": obj.get("valid"),
-                "enabled": obj.get("enabled"),
-                "subscriptionActive": obj.get("subscriptionActive"),
-                "requestCount": obj.get("requestCount"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "keyPreview" in obj:
+            _data["keyPreview"] = obj["keyPreview"]
+        if "valid" in obj:
+            _data["valid"] = obj["valid"]
+        if "enabled" in obj:
+            _data["enabled"] = obj["enabled"]
+        if "subscriptionActive" in obj:
+            _data["subscriptionActive"] = obj["subscriptionActive"]
+        if "requestCount" in obj:
+            _data["requestCount"] = obj["requestCount"]
+        _obj = cls.model_validate(_data)
         return _obj

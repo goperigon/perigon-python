@@ -22,6 +22,9 @@ uv run openapi-generator-cli generate \
   -c openapi-config.yaml \
   -g python \
   --global-property apiDocs=false,modelDocs=false,apiTests=false,modelTests=false \
+  --type-mappings "SocialQueryValue=SocialQueryValue" \
+  --language-specific-primitives "SocialQueryValue" \
+  --import-mappings "SocialQueryValue=from perigon.models.social_query_value import SocialQueryValue" \
   -i .openapi-spec/spec.local.json \
   -t templates
 

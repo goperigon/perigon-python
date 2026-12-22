@@ -28,7 +28,7 @@ from perigon.models.source_location import SourceLocation
 
 class SourceHolder(BaseModel):
     """
-    Publisher information for the selected story image.
+    SourceHolder
     """
 
     domain: Optional[StrictStr] = Field(default=None, description="Publisher domain.")
@@ -104,13 +104,16 @@ class SourceHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "domain": obj.get("domain"),
-                "paywall": obj.get("paywall"),
-                "location": SourceLocation.from_dict(obj["location"])
-                if obj.get("location") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "domain" in obj:
+            _data["domain"] = obj["domain"]
+        if "paywall" in obj:
+            _data["paywall"] = obj["paywall"]
+        if "location" in obj:
+            _data["location"] = (
+                SourceLocation.from_dict(obj["location"])
+                if obj["location"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

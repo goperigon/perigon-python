@@ -177,24 +177,38 @@ class SocialXPost(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "url": obj.get("url"),
-                "text": obj.get("text"),
-                "lang": obj.get("lang"),
-                "createdAt": obj.get("createdAt"),
-                "author": SocialXPostAuthor.from_dict(obj["author"])
-                if obj.get("author") is not None
-                else None,
-                "views": obj.get("views"),
-                "likes": obj.get("likes"),
-                "reposts": obj.get("reposts"),
-                "replies": obj.get("replies"),
-                "quotes": obj.get("quotes"),
-                "bookmarks": obj.get("bookmarks"),
-                "photoUrls": obj.get("photoUrls"),
-                "videoUrls": obj.get("videoUrls"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        if "lang" in obj:
+            _data["lang"] = obj["lang"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "author" in obj:
+            _data["author"] = (
+                SocialXPostAuthor.from_dict(obj["author"])
+                if obj["author"] is not None
+                else None
+            )
+        if "views" in obj:
+            _data["views"] = obj["views"]
+        if "likes" in obj:
+            _data["likes"] = obj["likes"]
+        if "reposts" in obj:
+            _data["reposts"] = obj["reposts"]
+        if "replies" in obj:
+            _data["replies"] = obj["replies"]
+        if "quotes" in obj:
+            _data["quotes"] = obj["quotes"]
+        if "bookmarks" in obj:
+            _data["bookmarks"] = obj["bookmarks"]
+        if "photoUrls" in obj:
+            _data["photoUrls"] = obj["photoUrls"]
+        if "videoUrls" in obj:
+            _data["videoUrls"] = obj["videoUrls"]
+        _obj = cls.model_validate(_data)
         return _obj

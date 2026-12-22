@@ -168,17 +168,24 @@ class SourceGroupDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "name": obj.get("name"),
-                "displayName": obj.get("displayName"),
-                "description": obj.get("description"),
-                "domains": obj.get("domains"),
-                "organizationId": obj.get("organizationId"),
-                "visible": obj.get("visible"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "displayName" in obj:
+            _data["displayName"] = obj["displayName"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "domains" in obj:
+            _data["domains"] = obj["domains"]
+        if "organizationId" in obj:
+            _data["organizationId"] = obj["organizationId"]
+        if "visible" in obj:
+            _data["visible"] = obj["visible"]
+        _obj = cls.model_validate(_data)
         return _obj

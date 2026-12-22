@@ -98,12 +98,14 @@ class CreateSourceGroupParams(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "displayName": obj.get("displayName"),
-                "description": obj.get("description"),
-                "domains": obj.get("domains"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "displayName" in obj:
+            _data["displayName"] = obj["displayName"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "domains" in obj:
+            _data["domains"] = obj["domains"]
+        _obj = cls.model_validate(_data)
         return _obj

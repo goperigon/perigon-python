@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class EntityHolder(BaseModel):
     """
-    Named entities extracted from the article.
+    EntityHolder
     """
 
     data: Optional[StrictStr] = Field(
@@ -104,11 +104,12 @@ class EntityHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "data": obj.get("data"),
-                "type": obj.get("type"),
-                "mentions": obj.get("mentions"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "data" in obj:
+            _data["data"] = obj["data"]
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "mentions" in obj:
+            _data["mentions"] = obj["mentions"]
+        _obj = cls.model_validate(_data)
         return _obj

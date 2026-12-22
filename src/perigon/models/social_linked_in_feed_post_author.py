@@ -129,14 +129,18 @@ class SocialLinkedInFeedPostAuthor(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "publicIdentifier": obj.get("publicIdentifier"),
-                "occupation": obj.get("occupation"),
-                "type": obj.get("type"),
-                "url": obj.get("url"),
-                "followers": obj.get("followers"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "publicIdentifier" in obj:
+            _data["publicIdentifier"] = obj["publicIdentifier"]
+        if "occupation" in obj:
+            _data["occupation"] = obj["occupation"]
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "followers" in obj:
+            _data["followers"] = obj["followers"]
+        _obj = cls.model_validate(_data)
         return _obj

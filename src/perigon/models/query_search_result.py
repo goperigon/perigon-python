@@ -92,13 +92,16 @@ class QuerySearchResult(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "status": obj.get("status"),
-                "numResults": obj.get("numResults"),
-                "articles": [Article.from_dict(_item) for _item in obj["articles"]]
-                if obj.get("articles") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "numResults" in obj:
+            _data["numResults"] = obj["numResults"]
+        if "articles" in obj:
+            _data["articles"] = (
+                [Article.from_dict(_item) for _item in obj["articles"]]
+                if obj["articles"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

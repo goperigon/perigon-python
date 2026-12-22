@@ -220,19 +220,28 @@ class ContactPointApiDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "uuid": obj.get("uuid"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "type": obj.get("type"),
-                "status": obj.get("status"),
-                "name": obj.get("name"),
-                "email": obj.get("email"),
-                "webhookUrl": obj.get("webhookUrl"),
-                "webhookSecret": obj.get("webhookSecret"),
-                "verifiedAt": obj.get("verifiedAt"),
-                "verified": obj.get("verified"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "uuid" in obj:
+            _data["uuid"] = obj["uuid"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "email" in obj:
+            _data["email"] = obj["email"]
+        if "webhookUrl" in obj:
+            _data["webhookUrl"] = obj["webhookUrl"]
+        if "webhookSecret" in obj:
+            _data["webhookSecret"] = obj["webhookSecret"]
+        if "verifiedAt" in obj:
+            _data["verifiedAt"] = obj["verifiedAt"]
+        if "verified" in obj:
+            _data["verified"] = obj["verified"]
+        _obj = cls.model_validate(_data)
         return _obj

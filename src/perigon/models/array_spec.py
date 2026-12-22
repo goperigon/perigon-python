@@ -19,21 +19,29 @@ import pprint
 import re  # noqa: F401
 from typing import Any, ClassVar, Dict, List, Optional, Set
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import ConfigDict
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
-from perigon.models.x_post_media_item import XPostMediaItem
+from perigon.models.array_element_spec import ArrayElementSpec
+from perigon.models.signal_monitoring_plan_data_schema_property import (
+    SignalMonitoringPlanDataSchemaProperty,
+)
 
 
-class XPostMedia(BaseModel):
+class ArraySpec(SignalMonitoringPlanDataSchemaProperty):
     """
-    XPostMedia
+    ArraySpec
     """
 
-    photo: Optional[List[XPostMediaItem]] = None
-    video: Optional[List[XPostMediaItem]] = None
-    __properties: ClassVar[List[str]] = ["photo", "video"]
+    element: ArrayElementSpec
+    __properties: ClassVar[List[str]] = [
+        "type",
+        "description",
+        "nullable",
+        "required",
+        "element",
+    ]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -52,7 +60,7 @@ class XPostMedia(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of XPostMedia from a JSON string"""
+        """Create an instance of ArraySpec from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -72,51 +80,49 @@ class XPostMedia(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in photo (list)
-        _items = []
-        if self.photo:
-            for _item_photo in self.photo:
-                _items.append(
-                    _item_photo.to_dict() if _item_photo is not None else None
-                )
-            _dict["photo"] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in video (list)
-        _items = []
-        if self.video:
-            for _item_video in self.video:
-                _items.append(
-                    _item_video.to_dict() if _item_video is not None else None
-                )
-            _dict["video"] = _items
-        # set to None if photo (nullable) is None
+        # override the default output from pydantic by calling `to_dict()` of element
+        if self.element:
+            _dict["element"] = self.element.to_dict()
+        # set to None if description (nullable) is None
         # and model_fields_set contains the field
-        if self.photo is None and "photo" in self.model_fields_set:
-            _dict["photo"] = None
+        if self.description is None and "description" in self.model_fields_set:
+            _dict["description"] = None
 
-        # set to None if video (nullable) is None
+        # set to None if nullable (nullable) is None
         # and model_fields_set contains the field
-        if self.video is None and "video" in self.model_fields_set:
-            _dict["video"] = None
+        if self.nullable is None and "nullable" in self.model_fields_set:
+            _dict["nullable"] = None
+
+        # set to None if required (nullable) is None
+        # and model_fields_set contains the field
+        if self.required is None and "required" in self.model_fields_set:
+            _dict["required"] = None
 
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of XPostMedia from a dict"""
+        """Create an instance of ArraySpec from a dict"""
         if obj is None:
             return None
 
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "photo": [XPostMediaItem.from_dict(_item) for _item in obj["photo"]]
-                if obj.get("photo") is not None
-                else None,
-                "video": [XPostMediaItem.from_dict(_item) for _item in obj["video"]]
-                if obj.get("video") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        if "element" in obj:
+            _data["element"] = (
+                ArrayElementSpec.from_dict(obj["element"])
+                if obj["element"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

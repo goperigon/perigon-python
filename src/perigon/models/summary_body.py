@@ -29,7 +29,7 @@ class SummaryBody(BaseModel):
     Request body for the Search-Summarizer endpoint. Contains the user’s summary instructions, how many articles to include, which fields to use, the retrieval method, and LLM generation settings.
     """
 
-    prompt: Optional[StrictStr] = Field(
+    prompt: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(
         default="You are a helpful assistant tasked with summarizing the search results. In a casual, natural tone, craft a vivid, insightful synthesis in one fluid paragraph (no more than 125 words). Cover as many relevant points as possible, connect ideas, highlight themes, and surface anything interesting or surprising.",
         description="Instructions guiding how the summary should be written. Maximum length: 2,048 characters.",
     )
@@ -47,7 +47,7 @@ class SummaryBody(BaseModel):
         description="Maximum number of articles returned in the response. Must be between 1 and 100 and cannot return more articles than maxArticleCount selected.",
         alias="returnedArticleCount",
     )
-    summarize_fields: Optional[List[StrictStr]] = Field(
+    summarize_fields: Optional[Annotated[List[StrictStr], Field(min_length=1)]] = Field(
         default=None,
         description="Which article fields to include when generating the summary. Up to three values from TITLE, CONTENT, SUMMARY.",
         alias="summarizeFields",
@@ -56,7 +56,7 @@ class SummaryBody(BaseModel):
         default="ARTICLES",
         description="Article selection method. ARTICLES selects up to maxArticleCount matching articles; CLUSTERS selects the first article from each of up to maxArticleCount stories.",
     )
-    model: Optional[StrictStr] = Field(
+    model: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(
         default="gpt-6-luna",
         description="The underlying LLM model to use for generation.",
     )
@@ -233,23 +233,24 @@ class SummaryBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "prompt": obj.get("prompt")
-                if "prompt" in obj
-                else "You are a helpful assistant tasked with summarizing the search results. In a casual, natural tone, craft a vivid, insightful synthesis in one fluid paragraph (no more than 125 words). Cover as many relevant points as possible, connect ideas, highlight themes, and surface anything interesting or surprising.",
-                "maxArticleCount": obj.get("maxArticleCount")
-                if "maxArticleCount" in obj
-                else 10,
-                "returnedArticleCount": obj.get("returnedArticleCount")
-                if "returnedArticleCount" in obj
-                else 10,
-                "summarizeFields": obj.get("summarizeFields"),
-                "method": obj.get("method") if "method" in obj else "ARTICLES",
-                "model": obj.get("model") if "model" in obj else "gpt-6-luna",
-                "temperature": obj.get("temperature") if "temperature" in obj else 0.7,
-                "topP": obj.get("topP") if "topP" in obj else 1.0,
-                "maxTokens": obj.get("maxTokens") if "maxTokens" in obj else 2048,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "prompt" in obj:
+            _data["prompt"] = obj["prompt"]
+        if "maxArticleCount" in obj:
+            _data["maxArticleCount"] = obj["maxArticleCount"]
+        if "returnedArticleCount" in obj:
+            _data["returnedArticleCount"] = obj["returnedArticleCount"]
+        if "summarizeFields" in obj:
+            _data["summarizeFields"] = obj["summarizeFields"]
+        if "method" in obj:
+            _data["method"] = obj["method"]
+        if "model" in obj:
+            _data["model"] = obj["model"]
+        if "temperature" in obj:
+            _data["temperature"] = obj["temperature"]
+        if "topP" in obj:
+            _data["topP"] = obj["topP"]
+        if "maxTokens" in obj:
+            _data["maxTokens"] = obj["maxTokens"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -17,28 +17,23 @@ from __future__ import annotations
 import json
 import pprint
 import re  # noqa: F401
-from typing import Any, ClassVar, Dict, List, Optional, Set, Union
+from typing import Any, ClassVar, Dict, List, Optional, Set
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
+from pydantic import ConfigDict
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
+from perigon.models.signal_monitoring_plan_data_schema_property import (
+    SignalMonitoringPlanDataSchemaProperty,
+)
 
-class CoordinateFilter(BaseModel):
+
+class UrlSpec(SignalMonitoringPlanDataSchemaProperty):
     """
-    Filter articles from publishers based at specific geographic locations. Uses latitude, longitude, and radius parameters to define a circular search area for publisher locations.
+    UrlSpec
     """
 
-    lat: Optional[Union[StrictFloat, StrictInt]] = Field(
-        default=None, json_schema_extra={"examples": [0]}
-    )
-    lon: Optional[Union[StrictFloat, StrictInt]] = Field(
-        default=None, json_schema_extra={"examples": [0]}
-    )
-    radius: Optional[Union[StrictFloat, StrictInt]] = Field(
-        default=None, json_schema_extra={"examples": [0]}
-    )
-    __properties: ClassVar[List[str]] = ["lat", "lon", "radius"]
+    __properties: ClassVar[List[str]] = ["type", "description", "nullable", "required"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -57,7 +52,7 @@ class CoordinateFilter(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of CoordinateFilter from a JSON string"""
+        """Create an instance of UrlSpec from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -77,33 +72,40 @@ class CoordinateFilter(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # set to None if lat (nullable) is None
+        # set to None if description (nullable) is None
         # and model_fields_set contains the field
-        if self.lat is None and "lat" in self.model_fields_set:
-            _dict["lat"] = None
+        if self.description is None and "description" in self.model_fields_set:
+            _dict["description"] = None
 
-        # set to None if lon (nullable) is None
+        # set to None if nullable (nullable) is None
         # and model_fields_set contains the field
-        if self.lon is None and "lon" in self.model_fields_set:
-            _dict["lon"] = None
+        if self.nullable is None and "nullable" in self.model_fields_set:
+            _dict["nullable"] = None
 
-        # set to None if radius (nullable) is None
+        # set to None if required (nullable) is None
         # and model_fields_set contains the field
-        if self.radius is None and "radius" in self.model_fields_set:
-            _dict["radius"] = None
+        if self.required is None and "required" in self.model_fields_set:
+            _dict["required"] = None
 
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of CoordinateFilter from a dict"""
+        """Create an instance of UrlSpec from a dict"""
         if obj is None:
             return None
 
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"lat": obj.get("lat"), "lon": obj.get("lon"), "radius": obj.get("radius")}
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        _obj = cls.model_validate(_data)
         return _obj

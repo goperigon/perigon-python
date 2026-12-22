@@ -26,6 +26,7 @@ from typing_extensions import Annotated, Self
 
 from perigon.models.complex_all_endpoint_query import ComplexAllEndpointQuery
 from perigon.models.entity_group import EntityGroup
+from perigon.models.signal_instagram_query import SignalInstagramQuery
 from perigon.models.signal_linked_in_query import SignalLinkedInQuery
 from perigon.models.signal_monitoring_plan_data_schema import (
     SignalMonitoringPlanDataSchema,
@@ -33,9 +34,12 @@ from perigon.models.signal_monitoring_plan_data_schema import (
 from perigon.models.signal_monitoring_plan_newsletter_config import (
     SignalMonitoringPlanNewsletterConfig,
 )
+from perigon.models.signal_podcast_query import SignalPodcastQuery
 from perigon.models.signal_reddit_query import SignalRedditQuery
 from perigon.models.signal_schedule_policy import SignalSchedulePolicy
+from perigon.models.signal_tik_tok_query import SignalTikTokQuery
 from perigon.models.signal_x_query import SignalXQuery
+from perigon.models.signal_youtube_query import SignalYoutubeQuery
 
 
 class SignalApiCreateBody(BaseModel):
@@ -75,11 +79,21 @@ class SignalApiCreateBody(BaseModel):
         description="Entity groups the monitor should identify in matching content. Null is treated as an empty list.",
         alias="entityGroups",
     )
-    query: ComplexAllEndpointQuery
+    query: Optional[ComplexAllEndpointQuery] = None
+    instagram_query: Optional[SignalInstagramQuery] = Field(
+        default=None, alias="instagramQuery"
+    )
     linked_in_query: Optional[SignalLinkedInQuery] = Field(
         default=None, alias="linkedInQuery"
     )
     reddit_query: Optional[SignalRedditQuery] = Field(default=None, alias="redditQuery")
+    tiktok_query: Optional[SignalTikTokQuery] = Field(default=None, alias="tiktokQuery")
+    podcast_query: Optional[SignalPodcastQuery] = Field(
+        default=None, alias="podcastQuery"
+    )
+    youtube_query: Optional[SignalYoutubeQuery] = Field(
+        default=None, alias="youtubeQuery"
+    )
     schedule_policy: Optional[SignalSchedulePolicy] = Field(
         default=None, alias="schedulePolicy"
     )
@@ -104,8 +118,12 @@ class SignalApiCreateBody(BaseModel):
         "newsletterConfig",
         "entityGroups",
         "query",
+        "instagramQuery",
         "linkedInQuery",
         "redditQuery",
+        "tiktokQuery",
+        "podcastQuery",
+        "youtubeQuery",
         "schedulePolicy",
         "watchlistId",
         "contactPointIds",
@@ -187,12 +205,24 @@ class SignalApiCreateBody(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of query
         if self.query:
             _dict["query"] = self.query.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of instagram_query
+        if self.instagram_query:
+            _dict["instagramQuery"] = self.instagram_query.to_dict()
         # override the default output from pydantic by calling `to_dict()` of linked_in_query
         if self.linked_in_query:
             _dict["linkedInQuery"] = self.linked_in_query.to_dict()
         # override the default output from pydantic by calling `to_dict()` of reddit_query
         if self.reddit_query:
             _dict["redditQuery"] = self.reddit_query.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of tiktok_query
+        if self.tiktok_query:
+            _dict["tiktokQuery"] = self.tiktok_query.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of podcast_query
+        if self.podcast_query:
+            _dict["podcastQuery"] = self.podcast_query.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of youtube_query
+        if self.youtube_query:
+            _dict["youtubeQuery"] = self.youtube_query.to_dict()
         # override the default output from pydantic by calling `to_dict()` of schedule_policy
         if self.schedule_policy:
             _dict["schedulePolicy"] = self.schedule_policy.to_dict()
@@ -222,6 +252,16 @@ class SignalApiCreateBody(BaseModel):
         if self.entity_groups is None and "entity_groups" in self.model_fields_set:
             _dict["entityGroups"] = None
 
+        # set to None if query (nullable) is None
+        # and model_fields_set contains the field
+        if self.query is None and "query" in self.model_fields_set:
+            _dict["query"] = None
+
+        # set to None if instagram_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.instagram_query is None and "instagram_query" in self.model_fields_set:
+            _dict["instagramQuery"] = None
+
         # set to None if linked_in_query (nullable) is None
         # and model_fields_set contains the field
         if self.linked_in_query is None and "linked_in_query" in self.model_fields_set:
@@ -231,6 +271,21 @@ class SignalApiCreateBody(BaseModel):
         # and model_fields_set contains the field
         if self.reddit_query is None and "reddit_query" in self.model_fields_set:
             _dict["redditQuery"] = None
+
+        # set to None if tiktok_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.tiktok_query is None and "tiktok_query" in self.model_fields_set:
+            _dict["tiktokQuery"] = None
+
+        # set to None if podcast_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.podcast_query is None and "podcast_query" in self.model_fields_set:
+            _dict["podcastQuery"] = None
+
+        # set to None if youtube_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.youtube_query is None and "youtube_query" in self.model_fields_set:
+            _dict["youtubeQuery"] = None
 
         # set to None if schedule_policy (nullable) is None
         # and model_fields_set contains the field
@@ -266,45 +321,92 @@ class SignalApiCreateBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "status": obj.get("status"),
-                "classificationType": obj.get("classificationType"),
-                "monitoringObjective": obj.get("monitoringObjective"),
-                "prompt": obj.get("prompt"),
-                "dataSchema": SignalMonitoringPlanDataSchema.from_dict(
-                    obj["dataSchema"]
-                )
-                if obj.get("dataSchema") is not None
-                else None,
-                "newsletterConfig": SignalMonitoringPlanNewsletterConfig.from_dict(
-                    obj["newsletterConfig"]
-                )
-                if obj.get("newsletterConfig") is not None
-                else None,
-                "entityGroups": [
-                    EntityGroup.from_dict(_item) for _item in obj["entityGroups"]
-                ]
-                if obj.get("entityGroups") is not None
-                else None,
-                "query": ComplexAllEndpointQuery.from_dict(obj["query"])
-                if obj.get("query") is not None
-                else None,
-                "linkedInQuery": SignalLinkedInQuery.from_dict(obj["linkedInQuery"])
-                if obj.get("linkedInQuery") is not None
-                else None,
-                "redditQuery": SignalRedditQuery.from_dict(obj["redditQuery"])
-                if obj.get("redditQuery") is not None
-                else None,
-                "schedulePolicy": SignalSchedulePolicy.from_dict(obj["schedulePolicy"])
-                if obj.get("schedulePolicy") is not None
-                else None,
-                "watchlistId": obj.get("watchlistId"),
-                "contactPointIds": obj.get("contactPointIds"),
-                "xQuery": SignalXQuery.from_dict(obj["xQuery"])
-                if obj.get("xQuery") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "classificationType" in obj:
+            _data["classificationType"] = obj["classificationType"]
+        if "monitoringObjective" in obj:
+            _data["monitoringObjective"] = obj["monitoringObjective"]
+        if "prompt" in obj:
+            _data["prompt"] = obj["prompt"]
+        if "dataSchema" in obj:
+            _data["dataSchema"] = (
+                SignalMonitoringPlanDataSchema.from_dict(obj["dataSchema"])
+                if obj["dataSchema"] is not None
+                else None
+            )
+        if "newsletterConfig" in obj:
+            _data["newsletterConfig"] = (
+                SignalMonitoringPlanNewsletterConfig.from_dict(obj["newsletterConfig"])
+                if obj["newsletterConfig"] is not None
+                else None
+            )
+        if "entityGroups" in obj:
+            _data["entityGroups"] = (
+                [EntityGroup.from_dict(_item) for _item in obj["entityGroups"]]
+                if obj["entityGroups"] is not None
+                else None
+            )
+        if "query" in obj:
+            _data["query"] = (
+                ComplexAllEndpointQuery.from_dict(obj["query"])
+                if obj["query"] is not None
+                else None
+            )
+        if "instagramQuery" in obj:
+            _data["instagramQuery"] = (
+                SignalInstagramQuery.from_dict(obj["instagramQuery"])
+                if obj["instagramQuery"] is not None
+                else None
+            )
+        if "linkedInQuery" in obj:
+            _data["linkedInQuery"] = (
+                SignalLinkedInQuery.from_dict(obj["linkedInQuery"])
+                if obj["linkedInQuery"] is not None
+                else None
+            )
+        if "redditQuery" in obj:
+            _data["redditQuery"] = (
+                SignalRedditQuery.from_dict(obj["redditQuery"])
+                if obj["redditQuery"] is not None
+                else None
+            )
+        if "tiktokQuery" in obj:
+            _data["tiktokQuery"] = (
+                SignalTikTokQuery.from_dict(obj["tiktokQuery"])
+                if obj["tiktokQuery"] is not None
+                else None
+            )
+        if "podcastQuery" in obj:
+            _data["podcastQuery"] = (
+                SignalPodcastQuery.from_dict(obj["podcastQuery"])
+                if obj["podcastQuery"] is not None
+                else None
+            )
+        if "youtubeQuery" in obj:
+            _data["youtubeQuery"] = (
+                SignalYoutubeQuery.from_dict(obj["youtubeQuery"])
+                if obj["youtubeQuery"] is not None
+                else None
+            )
+        if "schedulePolicy" in obj:
+            _data["schedulePolicy"] = (
+                SignalSchedulePolicy.from_dict(obj["schedulePolicy"])
+                if obj["schedulePolicy"] is not None
+                else None
+            )
+        if "watchlistId" in obj:
+            _data["watchlistId"] = obj["watchlistId"]
+        if "contactPointIds" in obj:
+            _data["contactPointIds"] = obj["contactPointIds"]
+        if "xQuery" in obj:
+            _data["xQuery"] = (
+                SignalXQuery.from_dict(obj["xQuery"])
+                if obj["xQuery"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

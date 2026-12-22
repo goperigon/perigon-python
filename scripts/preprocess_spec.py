@@ -511,6 +511,67 @@ def prefer_v1_tag(spec: dict[str, Any]) -> dict[str, Any]:
     return {**spec, "paths": new_paths}
 
 
+def preserve_parameter_order(spec: dict[str, Any]) -> dict[str, Any]:
+    """Keep ``splitBy`` first on ``get-story-counts``.
+
+    ``splitBy`` used to be required, so OpenAPI Generator placed it as the first
+    parameter of ``get_story_counts``. Making it optional would otherwise move
+    it to near the end and break positional callers such as
+    ``get_story_counts("day", q="solar")``.
+    """
+    paths = spec.get("paths")
+    if not isinstance(paths, dict):
+        return spec
+
+    new_paths: dict[str, Any] = {}
+    changed = False
+    for path, path_item in paths.items():
+        if not isinstance(path_item, dict):
+            new_paths[path] = path_item
+            continue
+
+        new_item: dict[str, Any] | None = None
+        for method, operation in path_item.items():
+            if (
+                not isinstance(method, str)
+                or method.lower() not in _HTTP_METHODS
+                or not isinstance(operation, dict)
+                or operation.get("operationId") != "get-story-counts"
+            ):
+                continue
+            parameters = operation.get("parameters")
+            if not isinstance(parameters, list):
+                continue
+            split_by_idx = next(
+                (
+                    idx
+                    for idx, param in enumerate(parameters)
+                    if isinstance(param, dict)
+                    and param.get("name") == "splitBy"
+                    and param.get("in") == "query"
+                ),
+                None,
+            )
+            if split_by_idx is None or split_by_idx == 0:
+                continue
+            reordered = [
+                parameters[split_by_idx],
+                *parameters[:split_by_idx],
+                *parameters[split_by_idx + 1 :],
+            ]
+            if new_item is None:
+                new_item = dict(path_item)
+            new_item[method] = {**operation, "parameters": reordered}
+            changed = True
+            print(f"  Moved splitBy to first parameter on {method.upper()} {path}")
+
+        new_paths[path] = path_item if new_item is None else new_item
+
+    if not changed:
+        return spec
+    return {**spec, "paths": new_paths}
+
+
 def _warn(title: str, items: list[str]) -> None:
     print(title, file=sys.stderr)
     for item in items:
@@ -536,6 +597,7 @@ def main() -> None:
 
     spec = fetch_spec(SPEC_URL)
     spec = prefer_v1_tag(spec)
+    spec = preserve_parameter_order(spec)
 
     spec, applied, missing = hide_properties(spec, config.hidden_fields)
     if missing:

@@ -199,25 +199,40 @@ class WebResources(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "careers": obj.get("careers"),
-                "about": obj.get("about"),
-                "blog": obj.get("blog"),
-                "events": obj.get("events"),
-                "sitemap": obj.get("sitemap"),
-                "updates": obj.get("updates"),
-                "linkedin": obj.get("linkedin"),
-                "facebook": obj.get("facebook"),
-                "instagram": obj.get("instagram"),
-                "medium": obj.get("medium"),
-                "reddit": obj.get("reddit"),
-                "threads": obj.get("threads"),
-                "tiktok": obj.get("tiktok"),
-                "x": obj.get("x"),
-                "wellfound": obj.get("wellfound"),
-                "youtube": obj.get("youtube"),
-                "wikipedia": obj.get("wikipedia"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "careers" in obj:
+            _data["careers"] = obj["careers"]
+        if "about" in obj:
+            _data["about"] = obj["about"]
+        if "blog" in obj:
+            _data["blog"] = obj["blog"]
+        if "events" in obj:
+            _data["events"] = obj["events"]
+        if "sitemap" in obj:
+            _data["sitemap"] = obj["sitemap"]
+        if "updates" in obj:
+            _data["updates"] = obj["updates"]
+        if "linkedin" in obj:
+            _data["linkedin"] = obj["linkedin"]
+        if "facebook" in obj:
+            _data["facebook"] = obj["facebook"]
+        if "instagram" in obj:
+            _data["instagram"] = obj["instagram"]
+        if "medium" in obj:
+            _data["medium"] = obj["medium"]
+        if "reddit" in obj:
+            _data["reddit"] = obj["reddit"]
+        if "threads" in obj:
+            _data["threads"] = obj["threads"]
+        if "tiktok" in obj:
+            _data["tiktok"] = obj["tiktok"]
+        if "x" in obj:
+            _data["x"] = obj["x"]
+        if "wellfound" in obj:
+            _data["wellfound"] = obj["wellfound"]
+        if "youtube" in obj:
+            _data["youtube"] = obj["youtube"]
+        if "wikipedia" in obj:
+            _data["wikipedia"] = obj["wikipedia"]
+        _obj = cls.model_validate(_data)
         return _obj

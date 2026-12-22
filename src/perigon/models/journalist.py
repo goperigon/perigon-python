@@ -436,56 +436,86 @@ class Journalist(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "primaryRecordId": obj.get("primaryRecordId"),
-                "name": obj.get("name"),
-                "fullName": obj.get("fullName"),
-                "headline": obj.get("headline"),
-                "description": obj.get("description"),
-                "title": obj.get("title"),
-                "email": obj.get("email"),
-                "locations": [
-                    LocationHolder.from_dict(_item) for _item in obj["locations"]
-                ]
-                if obj.get("locations") is not None
-                else None,
-                "updatedAt": obj.get("updatedAt"),
-                "topTopics": [NameCount.from_dict(_item) for _item in obj["topTopics"]]
-                if obj.get("topTopics") is not None
-                else None,
-                "topSources": [
-                    NameCount.from_dict(_item) for _item in obj["topSources"]
-                ]
-                if obj.get("topSources") is not None
-                else None,
-                "topCategories": [
-                    NameCount.from_dict(_item) for _item in obj["topCategories"]
-                ]
-                if obj.get("topCategories") is not None
-                else None,
-                "topLabels": [NameCount.from_dict(_item) for _item in obj["topLabels"]]
-                if obj.get("topLabels") is not None
-                else None,
-                "topCountries": [
-                    NameCount.from_dict(_item) for _item in obj["topCountries"]
-                ]
-                if obj.get("topCountries") is not None
-                else None,
-                "avgMonthlyPosts": obj.get("avgMonthlyPosts"),
-                "twitterHandle": obj.get("twitterHandle"),
-                "twitterBio": obj.get("twitterBio"),
-                "imageUrl": obj.get("imageUrl"),
-                "linkedinUrl": obj.get("linkedinUrl"),
-                "linkedinConnections": obj.get("linkedinConnections"),
-                "linkedinFollowers": obj.get("linkedinFollowers"),
-                "facebookUrl": obj.get("facebookUrl"),
-                "instagramUrl": obj.get("instagramUrl"),
-                "websiteUrl": obj.get("websiteUrl"),
-                "blogUrl": obj.get("blogUrl"),
-                "tumblrUrl": obj.get("tumblrUrl"),
-                "youtubeUrl": obj.get("youtubeUrl"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "primaryRecordId" in obj:
+            _data["primaryRecordId"] = obj["primaryRecordId"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "fullName" in obj:
+            _data["fullName"] = obj["fullName"]
+        if "headline" in obj:
+            _data["headline"] = obj["headline"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "email" in obj:
+            _data["email"] = obj["email"]
+        if "locations" in obj:
+            _data["locations"] = (
+                [LocationHolder.from_dict(_item) for _item in obj["locations"]]
+                if obj["locations"] is not None
+                else None
+            )
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "topTopics" in obj:
+            _data["topTopics"] = (
+                [NameCount.from_dict(_item) for _item in obj["topTopics"]]
+                if obj["topTopics"] is not None
+                else None
+            )
+        if "topSources" in obj:
+            _data["topSources"] = (
+                [NameCount.from_dict(_item) for _item in obj["topSources"]]
+                if obj["topSources"] is not None
+                else None
+            )
+        if "topCategories" in obj:
+            _data["topCategories"] = (
+                [NameCount.from_dict(_item) for _item in obj["topCategories"]]
+                if obj["topCategories"] is not None
+                else None
+            )
+        if "topLabels" in obj:
+            _data["topLabels"] = (
+                [NameCount.from_dict(_item) for _item in obj["topLabels"]]
+                if obj["topLabels"] is not None
+                else None
+            )
+        if "topCountries" in obj:
+            _data["topCountries"] = (
+                [NameCount.from_dict(_item) for _item in obj["topCountries"]]
+                if obj["topCountries"] is not None
+                else None
+            )
+        if "avgMonthlyPosts" in obj:
+            _data["avgMonthlyPosts"] = obj["avgMonthlyPosts"]
+        if "twitterHandle" in obj:
+            _data["twitterHandle"] = obj["twitterHandle"]
+        if "twitterBio" in obj:
+            _data["twitterBio"] = obj["twitterBio"]
+        if "imageUrl" in obj:
+            _data["imageUrl"] = obj["imageUrl"]
+        if "linkedinUrl" in obj:
+            _data["linkedinUrl"] = obj["linkedinUrl"]
+        if "linkedinConnections" in obj:
+            _data["linkedinConnections"] = obj["linkedinConnections"]
+        if "linkedinFollowers" in obj:
+            _data["linkedinFollowers"] = obj["linkedinFollowers"]
+        if "facebookUrl" in obj:
+            _data["facebookUrl"] = obj["facebookUrl"]
+        if "instagramUrl" in obj:
+            _data["instagramUrl"] = obj["instagramUrl"]
+        if "websiteUrl" in obj:
+            _data["websiteUrl"] = obj["websiteUrl"]
+        if "blogUrl" in obj:
+            _data["blogUrl"] = obj["blogUrl"]
+        if "tumblrUrl" in obj:
+            _data["tumblrUrl"] = obj["tumblrUrl"]
+        if "youtubeUrl" in obj:
+            _data["youtubeUrl"] = obj["youtubeUrl"]
+        _obj = cls.model_validate(_data)
         return _obj

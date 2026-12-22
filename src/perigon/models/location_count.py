@@ -136,14 +136,18 @@ class LocationCount(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "country": obj.get("country"),
-                "state": obj.get("state"),
-                "county": obj.get("county"),
-                "city": obj.get("city"),
-                "area": obj.get("area"),
-                "count": obj.get("count"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "county" in obj:
+            _data["county"] = obj["county"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "area" in obj:
+            _data["area"] = obj["area"]
+        if "count" in obj:
+            _data["count"] = obj["count"]
+        _obj = cls.model_validate(_data)
         return _obj

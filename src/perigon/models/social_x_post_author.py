@@ -86,7 +86,10 @@ class SocialXPostAuthor(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"screenName": obj.get("screenName"), "avatarUrl": obj.get("avatarUrl")}
-        )
+        _data: Dict[str, Any] = {}
+        if "screenName" in obj:
+            _data["screenName"] = obj["screenName"]
+        if "avatarUrl" in obj:
+            _data["avatarUrl"] = obj["avatarUrl"]
+        _obj = cls.model_validate(_data)
         return _obj

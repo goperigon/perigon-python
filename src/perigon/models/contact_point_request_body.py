@@ -19,9 +19,9 @@ import pprint
 import re  # noqa: F401
 from typing import Any, ClassVar, Dict, List, Optional, Set
 
-from pydantic import BaseModel, ConfigDict, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from pydantic_core import to_jsonable_python
-from typing_extensions import Self
+from typing_extensions import Annotated, Self
 
 
 class ContactPointRequestBody(BaseModel):
@@ -30,7 +30,7 @@ class ContactPointRequestBody(BaseModel):
     """
 
     type: StrictStr
-    name: StrictStr
+    name: Annotated[str, Field(min_length=1, strict=True)]
     email: Optional[StrictStr] = None
     webhook: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["type", "name", "email", "webhook"]
@@ -100,12 +100,14 @@ class ContactPointRequestBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "name": obj.get("name"),
-                "email": obj.get("email"),
-                "webhook": obj.get("webhook"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "email" in obj:
+            _data["email"] = obj["email"]
+        if "webhook" in obj:
+            _data["webhook"] = obj["webhook"]
+        _obj = cls.model_validate(_data)
         return _obj

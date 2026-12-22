@@ -25,6 +25,7 @@ from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
 from perigon.models.api_key_status import ApiKeyStatus
+from perigon.models.credit_summary_dto import CreditSummaryDto
 
 
 class ApiLimitsDto(BaseModel):
@@ -85,6 +86,7 @@ class ApiLimitsDto(BaseModel):
         description="Status of each API key supplied via the 'apiKeys' parameter, in the same order as the request. Absent when no keys were supplied.",
         alias="keyStatuses",
     )
+    credits: Optional[CreditSummaryDto] = None
     __properties: ClassVar[List[str]] = [
         "organizationName",
         "requestsUsed",
@@ -97,6 +99,7 @@ class ApiLimitsDto(BaseModel):
         "resetAt",
         "subscriptionCancelAt",
         "keyStatuses",
+        "credits",
     ]
 
     model_config = ConfigDict(
@@ -146,6 +149,9 @@ class ApiLimitsDto(BaseModel):
                     else None
                 )
             _dict["keyStatuses"] = _items
+        # override the default output from pydantic by calling `to_dict()` of credits
+        if self.credits:
+            _dict["credits"] = self.credits.to_dict()
         # set to None if organization_name (nullable) is None
         # and model_fields_set contains the field
         if (
@@ -213,6 +219,11 @@ class ApiLimitsDto(BaseModel):
         if self.key_statuses is None and "key_statuses" in self.model_fields_set:
             _dict["keyStatuses"] = None
 
+        # set to None if credits (nullable) is None
+        # and model_fields_set contains the field
+        if self.credits is None and "credits" in self.model_fields_set:
+            _dict["credits"] = None
+
         return _dict
 
     @classmethod
@@ -224,23 +235,38 @@ class ApiLimitsDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "organizationName": obj.get("organizationName"),
-                "requestsUsed": obj.get("requestsUsed"),
-                "requestLimit": obj.get("requestLimit"),
-                "maxPageSize": obj.get("maxPageSize"),
-                "paginationLimit": obj.get("paginationLimit"),
-                "articleContentTruncation": obj.get("articleContentTruncation"),
-                "since": obj.get("since"),
-                "lastMadeAt": obj.get("lastMadeAt"),
-                "resetAt": obj.get("resetAt"),
-                "subscriptionCancelAt": obj.get("subscriptionCancelAt"),
-                "keyStatuses": [
-                    ApiKeyStatus.from_dict(_item) for _item in obj["keyStatuses"]
-                ]
-                if obj.get("keyStatuses") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "organizationName" in obj:
+            _data["organizationName"] = obj["organizationName"]
+        if "requestsUsed" in obj:
+            _data["requestsUsed"] = obj["requestsUsed"]
+        if "requestLimit" in obj:
+            _data["requestLimit"] = obj["requestLimit"]
+        if "maxPageSize" in obj:
+            _data["maxPageSize"] = obj["maxPageSize"]
+        if "paginationLimit" in obj:
+            _data["paginationLimit"] = obj["paginationLimit"]
+        if "articleContentTruncation" in obj:
+            _data["articleContentTruncation"] = obj["articleContentTruncation"]
+        if "since" in obj:
+            _data["since"] = obj["since"]
+        if "lastMadeAt" in obj:
+            _data["lastMadeAt"] = obj["lastMadeAt"]
+        if "resetAt" in obj:
+            _data["resetAt"] = obj["resetAt"]
+        if "subscriptionCancelAt" in obj:
+            _data["subscriptionCancelAt"] = obj["subscriptionCancelAt"]
+        if "keyStatuses" in obj:
+            _data["keyStatuses"] = (
+                [ApiKeyStatus.from_dict(_item) for _item in obj["keyStatuses"]]
+                if obj["keyStatuses"] is not None
+                else None
+            )
+        if "credits" in obj:
+            _data["credits"] = (
+                CreditSummaryDto.from_dict(obj["credits"])
+                if obj["credits"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

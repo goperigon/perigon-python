@@ -109,11 +109,12 @@ class SignalSummaryDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "text": obj.get("text"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -17,11 +17,14 @@ Do not edit the class manually.
 from perigon.models.all_endpoint_sort_by import AllEndpointSortBy
 from perigon.models.api_key_status import ApiKeyStatus
 from perigon.models.api_limits_dto import ApiLimitsDto
+from perigon.models.array_element_spec import ArrayElementSpec
+from perigon.models.array_spec import ArraySpec
 from perigon.models.article import Article
 from perigon.models.article_news_cluster import ArticleNewsCluster
 from perigon.models.article_search_filter import ArticleSearchFilter
 from perigon.models.article_search_params import ArticleSearchParams
 from perigon.models.articles_vector_search_result import ArticlesVectorSearchResult
+from perigon.models.boolean_spec import BooleanSpec
 from perigon.models.category_holder import CategoryHolder
 from perigon.models.category_with_score_holder import CategoryWithScoreHolder
 from perigon.models.clusters_list_sort_by import ClustersListSortBy
@@ -37,11 +40,14 @@ from perigon.models.contact_point_result import ContactPointResult
 from perigon.models.contact_point_sort_by import ContactPointSortBy
 from perigon.models.contact_point_update_body import ContactPointUpdateBody
 from perigon.models.coordinate import Coordinate
-from perigon.models.coordinate_filter import CoordinateFilter
 from perigon.models.create_source_group_params import CreateSourceGroupParams
 from perigon.models.create_watchlist_params import CreateWatchlistParams
+from perigon.models.credit_summary_dto import CreditSummaryDto
+from perigon.models.date_spec import DateSpec
+from perigon.models.datetime_spec import DatetimeSpec
 from perigon.models.entity_group import EntityGroup
 from perigon.models.entity_holder import EntityHolder
+from perigon.models.enum_spec import EnumSpec
 from perigon.models.error_response import ErrorResponse
 from perigon.models.event_type_holder import EventTypeHolder
 from perigon.models.fillbot_metadata import FillbotMetadata
@@ -49,6 +55,7 @@ from perigon.models.filled_field import FilledField
 from perigon.models.filled_field_source import FilledFieldSource
 from perigon.models.id_name_holder import IdNameHolder
 from perigon.models.image_holder import ImageHolder
+from perigon.models.integer_property import IntegerProperty
 from perigon.models.journalist import Journalist
 from perigon.models.journalist_search_result import JournalistSearchResult
 from perigon.models.journalists_sort_by import JournalistsSortBy
@@ -67,12 +74,15 @@ from perigon.models.monitor_summary_list_result import MonitorSummaryListResult
 from perigon.models.name_count import NameCount
 from perigon.models.news_cluster import NewsCluster
 from perigon.models.news_cluster_article import NewsClusterArticle
+from perigon.models.number_property import NumberProperty
+from perigon.models.object_spec import ObjectSpec
 from perigon.models.patch_source_group_params import PatchSourceGroupParams
 from perigon.models.people_search_result import PeopleSearchResult
 from perigon.models.person import Person
 from perigon.models.person_count import PersonCount
 from perigon.models.person_holder import PersonHolder
 from perigon.models.place import Place
+from perigon.models.primitive_spec import PrimitiveSpec
 from perigon.models.query_search_result import QuerySearchResult
 from perigon.models.question import Question
 from perigon.models.record_stat_holder import RecordStatHolder
@@ -85,6 +95,8 @@ from perigon.models.signal_api_dto import SignalApiDto
 from perigon.models.signal_api_update_body import SignalApiUpdateBody
 from perigon.models.signal_article_partial_dto import SignalArticlePartialDto
 from perigon.models.signal_event_dto import SignalEventDto
+from perigon.models.signal_event_sort_by import SignalEventSortBy
+from perigon.models.signal_instagram_query import SignalInstagramQuery
 from perigon.models.signal_linked_in_query import SignalLinkedInQuery
 from perigon.models.signal_monitoring_plan_data_schema import (
     SignalMonitoringPlanDataSchema,
@@ -92,17 +104,30 @@ from perigon.models.signal_monitoring_plan_data_schema import (
 from perigon.models.signal_monitoring_plan_data_schema_property import (
     SignalMonitoringPlanDataSchemaProperty,
 )
+from perigon.models.signal_monitoring_plan_data_schema_schema_value import (
+    SignalMonitoringPlanDataSchemaSchemaValue,
+)
 from perigon.models.signal_monitoring_plan_newsletter_config import (
     SignalMonitoringPlanNewsletterConfig,
 )
 from perigon.models.signal_newsletter_dto import SignalNewsletterDto
+from perigon.models.signal_newsletter_sort_by import SignalNewsletterSortBy
 from perigon.models.signal_newsletter_story_partial_dto import (
     SignalNewsletterStoryPartialDto,
 )
+from perigon.models.signal_podcast_query import SignalPodcastQuery
 from perigon.models.signal_reddit_query import SignalRedditQuery
 from perigon.models.signal_schedule_policy import SignalSchedulePolicy
+from perigon.models.signal_sort_by import SignalSortBy
 from perigon.models.signal_summary_dto import SignalSummaryDto
+from perigon.models.signal_summary_sort_by import SignalSummarySortBy
+from perigon.models.signal_tik_tok_query import SignalTikTokQuery
 from perigon.models.signal_x_query import SignalXQuery
+from perigon.models.signal_youtube_query import SignalYoutubeQuery
+from perigon.models.social_instagram_post import SocialInstagramPost
+from perigon.models.social_instagram_post_search_result import (
+    SocialInstagramPostSearchResult,
+)
 from perigon.models.social_linked_in_feed_post import SocialLinkedInFeedPost
 from perigon.models.social_linked_in_feed_post_author import (
     SocialLinkedInFeedPostAuthor,
@@ -119,11 +144,32 @@ from perigon.models.social_linked_in_post_author import SocialLinkedInPostAuthor
 from perigon.models.social_linked_in_post_search_result import (
     SocialLinkedInPostSearchResult,
 )
+from perigon.models.social_podcast import SocialPodcast
+from perigon.models.social_podcast_episode import SocialPodcastEpisode
+from perigon.models.social_podcast_episode_highlight import (
+    SocialPodcastEpisodeHighlight,
+)
+from perigon.models.social_podcast_episode_highlight_field import (
+    SocialPodcastEpisodeHighlightField,
+)
+from perigon.models.social_podcast_episode_search_result import (
+    SocialPodcastEpisodeSearchResult,
+)
+from perigon.models.social_query_value import SocialQueryValue
 from perigon.models.social_reddit_post import SocialRedditPost
 from perigon.models.social_reddit_post_search_result import SocialRedditPostSearchResult
+from perigon.models.social_tik_tok_post import SocialTikTokPost
+from perigon.models.social_tik_tok_post_search_result import (
+    SocialTikTokPostSearchResult,
+)
 from perigon.models.social_x_post import SocialXPost
 from perigon.models.social_x_post_author import SocialXPostAuthor
 from perigon.models.social_x_post_search_result import SocialXPostSearchResult
+from perigon.models.social_youtube_channel import SocialYoutubeChannel
+from perigon.models.social_youtube_video import SocialYoutubeVideo
+from perigon.models.social_youtube_video_search_result import (
+    SocialYoutubeVideoSearchResult,
+)
 from perigon.models.source import Source
 from perigon.models.source_group_dto import SourceGroupDto
 from perigon.models.source_group_list_result import SourceGroupListResult
@@ -139,6 +185,7 @@ from perigon.models.stat_result import StatResult
 from perigon.models.story_history_record import StoryHistoryRecord
 from perigon.models.story_history_result import StoryHistoryResult
 from perigon.models.story_search_result import StorySearchResult
+from perigon.models.string_spec import StringSpec
 from perigon.models.summary_body import SummaryBody
 from perigon.models.summary_search_result import SummarySearchResult
 from perigon.models.symbol_holder import SymbolHolder
@@ -147,6 +194,7 @@ from perigon.models.topic_holder import TopicHolder
 from perigon.models.topic_labels import TopicLabels
 from perigon.models.topic_search_result import TopicSearchResult
 from perigon.models.update_watchlist_params import UpdateWatchlistParams
+from perigon.models.url_spec import UrlSpec
 from perigon.models.watchlist_company import WatchlistCompany
 from perigon.models.watchlist_company_dto import WatchlistCompanyDto
 from perigon.models.watchlist_dto import WatchlistDto
@@ -168,6 +216,3 @@ from perigon.models.wikipedia_search_filter import WikipediaSearchFilter
 from perigon.models.wikipedia_search_params import WikipediaSearchParams
 from perigon.models.wikipedia_search_result import WikipediaSearchResult
 from perigon.models.wikipedia_vector_search_result import WikipediaVectorSearchResult
-from perigon.models.x_post import XPost
-from perigon.models.x_post_media import XPostMedia
-from perigon.models.x_post_media_item import XPostMediaItem

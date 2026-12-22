@@ -122,14 +122,18 @@ class WikiPageSectionHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "title": obj.get("title"),
-                "styleLevel": obj.get("styleLevel"),
-                "loc": obj.get("loc"),
-                "textRaw": obj.get("textRaw"),
-                "textRich": obj.get("textRich"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "styleLevel" in obj:
+            _data["styleLevel"] = obj["styleLevel"]
+        if "loc" in obj:
+            _data["loc"] = obj["loc"]
+        if "textRaw" in obj:
+            _data["textRaw"] = obj["textRaw"]
+        if "textRich" in obj:
+            _data["textRich"] = obj["textRich"]
+        _obj = cls.model_validate(_data)
         return _obj

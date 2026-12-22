@@ -23,8 +23,6 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
-from perigon.models.coordinate_filter import CoordinateFilter
-
 
 class ArticleSearchFilter(BaseModel):
     """
@@ -183,10 +181,6 @@ class ArticleSearchFilter(BaseModel):
         alias="sourceCity",
         json_schema_extra={"examples": [[""]]},
     )
-    coordinates: Optional[CoordinateFilter] = None
-    source_coordinates: Optional[CoordinateFilter] = Field(
-        default=None, alias="sourceCoordinates"
-    )
     company_id: Optional[List[StrictStr]] = Field(
         default=None,
         description="Filter articles by company identifiers. Accepts either a single ID or an array. Multiple values create an OR filter. For a complete list of tracked companies and their IDs, refer to the /companies endpoint.",
@@ -299,8 +293,6 @@ class ArticleSearchFilter(BaseModel):
         "sourceState",
         "sourceCounty",
         "sourceCity",
-        "coordinates",
-        "sourceCoordinates",
         "companyId",
         "excludeCompanyId",
         "companyDomain",
@@ -354,12 +346,6 @@ class ArticleSearchFilter(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of coordinates
-        if self.coordinates:
-            _dict["coordinates"] = self.coordinates.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of source_coordinates
-        if self.source_coordinates:
-            _dict["sourceCoordinates"] = self.source_coordinates.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in var_and (list)
         _items = []
         if self.var_and:
@@ -528,19 +514,6 @@ class ArticleSearchFilter(BaseModel):
         if self.source_city is None and "source_city" in self.model_fields_set:
             _dict["sourceCity"] = None
 
-        # set to None if coordinates (nullable) is None
-        # and model_fields_set contains the field
-        if self.coordinates is None and "coordinates" in self.model_fields_set:
-            _dict["coordinates"] = None
-
-        # set to None if source_coordinates (nullable) is None
-        # and model_fields_set contains the field
-        if (
-            self.source_coordinates is None
-            and "source_coordinates" in self.model_fields_set
-        ):
-            _dict["sourceCoordinates"] = None
-
         # set to None if company_id (nullable) is None
         # and model_fields_set contains the field
         if self.company_id is None and "company_id" in self.model_fields_set:
@@ -640,65 +613,102 @@ class ArticleSearchFilter(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "articleId": obj.get("articleId"),
-                "clusterId": obj.get("clusterId"),
-                "source": obj.get("source"),
-                "excludeSource": obj.get("excludeSource"),
-                "sourceGroup": obj.get("sourceGroup"),
-                "language": obj.get("language"),
-                "excludeLanguage": obj.get("excludeLanguage"),
-                "label": obj.get("label"),
-                "excludeLabel": obj.get("excludeLabel"),
-                "taxonomy": obj.get("taxonomy"),
-                "category": obj.get("category"),
-                "topic": obj.get("topic"),
-                "excludeTopic": obj.get("excludeTopic"),
-                "country": obj.get("country"),
-                "excludeCountry": obj.get("excludeCountry"),
-                "locationsCountry": obj.get("locationsCountry"),
-                "excludeLocationsCountry": obj.get("excludeLocationsCountry"),
-                "state": obj.get("state"),
-                "excludeState": obj.get("excludeState"),
-                "county": obj.get("county"),
-                "excludeCounty": obj.get("excludeCounty"),
-                "city": obj.get("city"),
-                "excludeCity": obj.get("excludeCity"),
-                "sourceCountry": obj.get("sourceCountry"),
-                "sourceState": obj.get("sourceState"),
-                "sourceCounty": obj.get("sourceCounty"),
-                "sourceCity": obj.get("sourceCity"),
-                "coordinates": CoordinateFilter.from_dict(obj["coordinates"])
-                if obj.get("coordinates") is not None
-                else None,
-                "sourceCoordinates": CoordinateFilter.from_dict(
-                    obj["sourceCoordinates"]
-                )
-                if obj.get("sourceCoordinates") is not None
-                else None,
-                "companyId": obj.get("companyId"),
-                "excludeCompanyId": obj.get("excludeCompanyId"),
-                "companyDomain": obj.get("companyDomain"),
-                "excludeCompanyDomain": obj.get("excludeCompanyDomain"),
-                "companySymbol": obj.get("companySymbol"),
-                "excludeCompanySymbol": obj.get("excludeCompanySymbol"),
-                "companyName": obj.get("companyName"),
-                "personWikidataId": obj.get("personWikidataId"),
-                "excludePersonWikidataId": obj.get("excludePersonWikidataId"),
-                "personName": obj.get("personName"),
-                "excludePersonName": obj.get("excludePersonName"),
-                "AND": [ArticleSearchFilter.from_dict(_item) for _item in obj["AND"]]
-                if obj.get("AND") is not None
-                else None,
-                "OR": [ArticleSearchFilter.from_dict(_item) for _item in obj["OR"]]
-                if obj.get("OR") is not None
-                else None,
-                "NOT": [ArticleSearchFilter.from_dict(_item) for _item in obj["NOT"]]
-                if obj.get("NOT") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "articleId" in obj:
+            _data["articleId"] = obj["articleId"]
+        if "clusterId" in obj:
+            _data["clusterId"] = obj["clusterId"]
+        if "source" in obj:
+            _data["source"] = obj["source"]
+        if "excludeSource" in obj:
+            _data["excludeSource"] = obj["excludeSource"]
+        if "sourceGroup" in obj:
+            _data["sourceGroup"] = obj["sourceGroup"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "excludeLanguage" in obj:
+            _data["excludeLanguage"] = obj["excludeLanguage"]
+        if "label" in obj:
+            _data["label"] = obj["label"]
+        if "excludeLabel" in obj:
+            _data["excludeLabel"] = obj["excludeLabel"]
+        if "taxonomy" in obj:
+            _data["taxonomy"] = obj["taxonomy"]
+        if "category" in obj:
+            _data["category"] = obj["category"]
+        if "topic" in obj:
+            _data["topic"] = obj["topic"]
+        if "excludeTopic" in obj:
+            _data["excludeTopic"] = obj["excludeTopic"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "excludeCountry" in obj:
+            _data["excludeCountry"] = obj["excludeCountry"]
+        if "locationsCountry" in obj:
+            _data["locationsCountry"] = obj["locationsCountry"]
+        if "excludeLocationsCountry" in obj:
+            _data["excludeLocationsCountry"] = obj["excludeLocationsCountry"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "excludeState" in obj:
+            _data["excludeState"] = obj["excludeState"]
+        if "county" in obj:
+            _data["county"] = obj["county"]
+        if "excludeCounty" in obj:
+            _data["excludeCounty"] = obj["excludeCounty"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "excludeCity" in obj:
+            _data["excludeCity"] = obj["excludeCity"]
+        if "sourceCountry" in obj:
+            _data["sourceCountry"] = obj["sourceCountry"]
+        if "sourceState" in obj:
+            _data["sourceState"] = obj["sourceState"]
+        if "sourceCounty" in obj:
+            _data["sourceCounty"] = obj["sourceCounty"]
+        if "sourceCity" in obj:
+            _data["sourceCity"] = obj["sourceCity"]
+        if "companyId" in obj:
+            _data["companyId"] = obj["companyId"]
+        if "excludeCompanyId" in obj:
+            _data["excludeCompanyId"] = obj["excludeCompanyId"]
+        if "companyDomain" in obj:
+            _data["companyDomain"] = obj["companyDomain"]
+        if "excludeCompanyDomain" in obj:
+            _data["excludeCompanyDomain"] = obj["excludeCompanyDomain"]
+        if "companySymbol" in obj:
+            _data["companySymbol"] = obj["companySymbol"]
+        if "excludeCompanySymbol" in obj:
+            _data["excludeCompanySymbol"] = obj["excludeCompanySymbol"]
+        if "companyName" in obj:
+            _data["companyName"] = obj["companyName"]
+        if "personWikidataId" in obj:
+            _data["personWikidataId"] = obj["personWikidataId"]
+        if "excludePersonWikidataId" in obj:
+            _data["excludePersonWikidataId"] = obj["excludePersonWikidataId"]
+        if "personName" in obj:
+            _data["personName"] = obj["personName"]
+        if "excludePersonName" in obj:
+            _data["excludePersonName"] = obj["excludePersonName"]
+        if "AND" in obj:
+            _data["AND"] = (
+                [ArticleSearchFilter.from_dict(_item) for _item in obj["AND"]]
+                if obj["AND"] is not None
+                else None
+            )
+        if "OR" in obj:
+            _data["OR"] = (
+                [ArticleSearchFilter.from_dict(_item) for _item in obj["OR"]]
+                if obj["OR"] is not None
+                else None
+            )
+        if "NOT" in obj:
+            _data["NOT"] = (
+                [ArticleSearchFilter.from_dict(_item) for _item in obj["NOT"]]
+                if obj["NOT"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj
 
 

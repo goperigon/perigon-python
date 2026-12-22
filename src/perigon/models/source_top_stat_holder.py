@@ -91,5 +91,10 @@ class SourceTopStatHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"name": obj.get("name"), "count": obj.get("count")})
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "count" in obj:
+            _data["count"] = obj["count"]
+        _obj = cls.model_validate(_data)
         return _obj

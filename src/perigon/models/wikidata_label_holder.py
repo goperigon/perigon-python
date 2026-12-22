@@ -91,7 +91,10 @@ class WikidataLabelHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"wikidataId": obj.get("wikidataId"), "label": obj.get("label")}
-        )
+        _data: Dict[str, Any] = {}
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "label" in obj:
+            _data["label"] = obj["label"]
+        _obj = cls.model_validate(_data)
         return _obj

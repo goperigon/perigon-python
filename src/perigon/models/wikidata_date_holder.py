@@ -91,7 +91,10 @@ class WikidataDateHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"time": obj.get("time"), "precision": obj.get("precision")}
-        )
+        _data: Dict[str, Any] = {}
+        if "time" in obj:
+            _data["time"] = obj["time"]
+        if "precision" in obj:
+            _data["precision"] = obj["precision"]
+        _obj = cls.model_validate(_data)
         return _obj

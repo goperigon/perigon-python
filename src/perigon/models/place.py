@@ -224,25 +224,40 @@ class Place(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "osmId": obj.get("osmId"),
-                "road": obj.get("road"),
-                "quarter": obj.get("quarter"),
-                "suburb": obj.get("suburb"),
-                "city": obj.get("city"),
-                "town": obj.get("town"),
-                "county": obj.get("county"),
-                "stateDistrict": obj.get("stateDistrict"),
-                "state": obj.get("state"),
-                "postcode": obj.get("postcode"),
-                "country": obj.get("country"),
-                "countryCode": obj.get("countryCode"),
-                "amenity": obj.get("amenity"),
-                "neighbourhood": obj.get("neighbourhood"),
-                "coordinates": Coordinate.from_dict(obj["coordinates"])
-                if obj.get("coordinates") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "osmId" in obj:
+            _data["osmId"] = obj["osmId"]
+        if "road" in obj:
+            _data["road"] = obj["road"]
+        if "quarter" in obj:
+            _data["quarter"] = obj["quarter"]
+        if "suburb" in obj:
+            _data["suburb"] = obj["suburb"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "town" in obj:
+            _data["town"] = obj["town"]
+        if "county" in obj:
+            _data["county"] = obj["county"]
+        if "stateDistrict" in obj:
+            _data["stateDistrict"] = obj["stateDistrict"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "postcode" in obj:
+            _data["postcode"] = obj["postcode"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "countryCode" in obj:
+            _data["countryCode"] = obj["countryCode"]
+        if "amenity" in obj:
+            _data["amenity"] = obj["amenity"]
+        if "neighbourhood" in obj:
+            _data["neighbourhood"] = obj["neighbourhood"]
+        if "coordinates" in obj:
+            _data["coordinates"] = (
+                Coordinate.from_dict(obj["coordinates"])
+                if obj["coordinates"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

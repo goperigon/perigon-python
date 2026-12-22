@@ -109,11 +109,12 @@ class ContactPointUpdateBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "status": obj.get("status"),
-                "webhook": obj.get("webhook"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "webhook" in obj:
+            _data["webhook"] = obj["webhook"]
+        _obj = cls.model_validate(_data)
         return _obj

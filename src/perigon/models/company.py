@@ -340,45 +340,80 @@ class Company(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "name": obj.get("name"),
-                "updatedAt": obj.get("updatedAt"),
-                "primaryRecordId": obj.get("primaryRecordId"),
-                "altNames": obj.get("altNames"),
-                "domains": obj.get("domains"),
-                "monthlyVisits": obj.get("monthlyVisits"),
-                "globalRank": obj.get("globalRank"),
-                "description": obj.get("description"),
-                "ceo": obj.get("ceo"),
-                "industry": obj.get("industry"),
-                "sector": obj.get("sector"),
-                "country": obj.get("country"),
-                "fullTimeEmployees": obj.get("fullTimeEmployees"),
-                "address": obj.get("address"),
-                "city": obj.get("city"),
-                "state": obj.get("state"),
-                "zip": obj.get("zip"),
-                "logo": obj.get("logo"),
-                "favicon": obj.get("favicon"),
-                "isEtf": obj.get("isEtf"),
-                "isActivelyTrading": obj.get("isActivelyTrading"),
-                "isFund": obj.get("isFund"),
-                "isAdr": obj.get("isAdr"),
-                "symbols": [SymbolHolder.from_dict(_item) for _item in obj["symbols"]]
-                if obj.get("symbols") is not None
-                else None,
-                "naics": obj.get("naics"),
-                "sic": obj.get("sic"),
-                "cusip": obj.get("cusip"),
-                "cik": obj.get("cik"),
-                "isin": obj.get("isin"),
-                "yearFounded": obj.get("yearFounded"),
-                "revenue": obj.get("revenue"),
-                "webResources": WebResources.from_dict(obj["webResources"])
-                if obj.get("webResources") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "primaryRecordId" in obj:
+            _data["primaryRecordId"] = obj["primaryRecordId"]
+        if "altNames" in obj:
+            _data["altNames"] = obj["altNames"]
+        if "domains" in obj:
+            _data["domains"] = obj["domains"]
+        if "monthlyVisits" in obj:
+            _data["monthlyVisits"] = obj["monthlyVisits"]
+        if "globalRank" in obj:
+            _data["globalRank"] = obj["globalRank"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "ceo" in obj:
+            _data["ceo"] = obj["ceo"]
+        if "industry" in obj:
+            _data["industry"] = obj["industry"]
+        if "sector" in obj:
+            _data["sector"] = obj["sector"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "fullTimeEmployees" in obj:
+            _data["fullTimeEmployees"] = obj["fullTimeEmployees"]
+        if "address" in obj:
+            _data["address"] = obj["address"]
+        if "city" in obj:
+            _data["city"] = obj["city"]
+        if "state" in obj:
+            _data["state"] = obj["state"]
+        if "zip" in obj:
+            _data["zip"] = obj["zip"]
+        if "logo" in obj:
+            _data["logo"] = obj["logo"]
+        if "favicon" in obj:
+            _data["favicon"] = obj["favicon"]
+        if "isEtf" in obj:
+            _data["isEtf"] = obj["isEtf"]
+        if "isActivelyTrading" in obj:
+            _data["isActivelyTrading"] = obj["isActivelyTrading"]
+        if "isFund" in obj:
+            _data["isFund"] = obj["isFund"]
+        if "isAdr" in obj:
+            _data["isAdr"] = obj["isAdr"]
+        if "symbols" in obj:
+            _data["symbols"] = (
+                [SymbolHolder.from_dict(_item) for _item in obj["symbols"]]
+                if obj["symbols"] is not None
+                else None
+            )
+        if "naics" in obj:
+            _data["naics"] = obj["naics"]
+        if "sic" in obj:
+            _data["sic"] = obj["sic"]
+        if "cusip" in obj:
+            _data["cusip"] = obj["cusip"]
+        if "cik" in obj:
+            _data["cik"] = obj["cik"]
+        if "isin" in obj:
+            _data["isin"] = obj["isin"]
+        if "yearFounded" in obj:
+            _data["yearFounded"] = obj["yearFounded"]
+        if "revenue" in obj:
+            _data["revenue"] = obj["revenue"]
+        if "webResources" in obj:
+            _data["webResources"] = (
+                WebResources.from_dict(obj["webResources"])
+                if obj["webResources"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

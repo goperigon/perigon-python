@@ -19,18 +19,21 @@ import pprint
 import re  # noqa: F401
 from typing import Any, ClassVar, Dict, List, Optional, Set
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import ConfigDict
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
+from perigon.models.signal_monitoring_plan_data_schema_property import (
+    SignalMonitoringPlanDataSchemaProperty,
+)
 
-class XPostMediaItem(BaseModel):
+
+class DateSpec(SignalMonitoringPlanDataSchemaProperty):
     """
-    XPostMediaItem
+    DateSpec
     """
 
-    media_url_https: StrictStr = Field(alias="mediaUrlHttps")
-    __properties: ClassVar[List[str]] = ["mediaUrlHttps"]
+    __properties: ClassVar[List[str]] = ["type", "description", "nullable", "required"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -49,7 +52,7 @@ class XPostMediaItem(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of XPostMediaItem from a JSON string"""
+        """Create an instance of DateSpec from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -69,16 +72,40 @@ class XPostMediaItem(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if description (nullable) is None
+        # and model_fields_set contains the field
+        if self.description is None and "description" in self.model_fields_set:
+            _dict["description"] = None
+
+        # set to None if nullable (nullable) is None
+        # and model_fields_set contains the field
+        if self.nullable is None and "nullable" in self.model_fields_set:
+            _dict["nullable"] = None
+
+        # set to None if required (nullable) is None
+        # and model_fields_set contains the field
+        if self.required is None and "required" in self.model_fields_set:
+            _dict["required"] = None
+
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of XPostMediaItem from a dict"""
+        """Create an instance of DateSpec from a dict"""
         if obj is None:
             return None
 
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"mediaUrlHttps": obj.get("mediaUrlHttps")})
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        _obj = cls.model_validate(_data)
         return _obj

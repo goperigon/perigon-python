@@ -17,7 +17,8 @@ from __future__ import annotations
 import json
 import pprint
 import re  # noqa: F401
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from importlib import import_module
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Optional, Set, Union
 
 from pydantic import (
     BaseModel,
@@ -28,7 +29,18 @@ from pydantic import (
     field_validator,
 )
 from pydantic_core import to_jsonable_python
-from typing_extensions import Self
+
+if TYPE_CHECKING:
+    from perigon.models.array_spec import ArraySpec
+    from perigon.models.boolean_spec import BooleanSpec
+    from perigon.models.date_spec import DateSpec
+    from perigon.models.datetime_spec import DatetimeSpec
+    from perigon.models.enum_spec import EnumSpec
+    from perigon.models.integer_property import IntegerProperty
+    from perigon.models.number_property import NumberProperty
+    from perigon.models.object_spec import ObjectSpec
+    from perigon.models.string_spec import StringSpec
+    from perigon.models.url_spec import UrlSpec
 
 
 class SignalMonitoringPlanDataSchemaProperty(BaseModel):
@@ -82,6 +94,32 @@ class SignalMonitoringPlanDataSchemaProperty(BaseModel):
         protected_namespaces=(),
     )
 
+    # JSON field name that stores the object type
+    __discriminator_property_name: ClassVar[str] = "type"
+
+    # discriminator mappings
+    __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
+        "ARRAY": "ArraySpec",
+        "BOOLEAN": "BooleanSpec",
+        "DATE": "DateSpec",
+        "DATETIME": "DatetimeSpec",
+        "ENUM": "EnumSpec",
+        "INTEGER": "IntegerProperty",
+        "NUMBER": "NumberProperty",
+        "OBJECT": "ObjectSpec",
+        "STRING": "StringSpec",
+        "URL": "UrlSpec",
+    }
+
+    @classmethod
+    def get_discriminator_value(cls, obj: Dict[str, Any]) -> Optional[str]:
+        """Returns the discriminator value (object type) of the data"""
+        discriminator_value = obj.get(cls.__discriminator_property_name)
+        if discriminator_value:
+            return cls.__discriminator_value_class_map.get(discriminator_value)
+        else:
+            return None
+
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
         return pprint.pformat(self.model_dump(by_alias=True))
@@ -91,7 +129,22 @@ class SignalMonitoringPlanDataSchemaProperty(BaseModel):
         return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
-    def from_json(cls, json_str: str) -> Optional[Self]:
+    def from_json(
+        cls, json_str: str
+    ) -> Optional[
+        Union[
+            ArraySpec,
+            BooleanSpec,
+            DateSpec,
+            DatetimeSpec,
+            EnumSpec,
+            IntegerProperty,
+            NumberProperty,
+            ObjectSpec,
+            StringSpec,
+            UrlSpec,
+        ]
+    ]:
         """Create an instance of SignalMonitoringPlanDataSchemaProperty from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
@@ -130,20 +183,59 @@ class SignalMonitoringPlanDataSchemaProperty(BaseModel):
         return _dict
 
     @classmethod
-    def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+    def from_dict(
+        cls, obj: Dict[str, Any]
+    ) -> Optional[
+        Union[
+            ArraySpec,
+            BooleanSpec,
+            DateSpec,
+            DatetimeSpec,
+            EnumSpec,
+            IntegerProperty,
+            NumberProperty,
+            ObjectSpec,
+            StringSpec,
+            UrlSpec,
+        ]
+    ]:
         """Create an instance of SignalMonitoringPlanDataSchemaProperty from a dict"""
-        if obj is None:
-            return None
+        # look up the object type based on discriminator mapping
+        object_type = cls.get_discriminator_value(obj)
+        if object_type == "ArraySpec":
+            return import_module("perigon.models.array_spec").ArraySpec.from_dict(obj)
+        if object_type == "BooleanSpec":
+            return import_module("perigon.models.boolean_spec").BooleanSpec.from_dict(
+                obj
+            )
+        if object_type == "DateSpec":
+            return import_module("perigon.models.date_spec").DateSpec.from_dict(obj)
+        if object_type == "DatetimeSpec":
+            return import_module("perigon.models.datetime_spec").DatetimeSpec.from_dict(
+                obj
+            )
+        if object_type == "EnumSpec":
+            return import_module("perigon.models.enum_spec").EnumSpec.from_dict(obj)
+        if object_type == "IntegerProperty":
+            return import_module(
+                "perigon.models.integer_property"
+            ).IntegerProperty.from_dict(obj)
+        if object_type == "NumberProperty":
+            return import_module(
+                "perigon.models.number_property"
+            ).NumberProperty.from_dict(obj)
+        if object_type == "ObjectSpec":
+            return import_module("perigon.models.object_spec").ObjectSpec.from_dict(obj)
+        if object_type == "StringSpec":
+            return import_module("perigon.models.string_spec").StringSpec.from_dict(obj)
+        if object_type == "UrlSpec":
+            return import_module("perigon.models.url_spec").UrlSpec.from_dict(obj)
 
-        if not isinstance(obj, dict):
-            return cls.model_validate(obj)
-
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "description": obj.get("description"),
-                "nullable": obj.get("nullable"),
-                "required": obj.get("required"),
-            }
+        raise ValueError(
+            "SignalMonitoringPlanDataSchemaProperty failed to lookup discriminator value from "
+            + json.dumps(obj)
+            + ". Discriminator property name: "
+            + cls.__discriminator_property_name
+            + ", mapping: "
+            + json.dumps(cls.__discriminator_value_class_map)
         )
-        return _obj

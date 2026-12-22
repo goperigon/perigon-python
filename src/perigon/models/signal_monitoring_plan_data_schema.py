@@ -30,8 +30,8 @@ from pydantic import (
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self
 
-from perigon.models.signal_monitoring_plan_data_schema_property import (
-    SignalMonitoringPlanDataSchemaProperty,
+from perigon.models.signal_monitoring_plan_data_schema_schema_value import (
+    SignalMonitoringPlanDataSchemaSchemaValue,
 )
 
 
@@ -48,7 +48,7 @@ class SignalMonitoringPlanDataSchema(BaseModel):
         description="Whether extracted event data may contain fields not defined in schema. Defaults to false.",
         alias="allowExtra",
     )
-    var_schema: Dict[str, SignalMonitoringPlanDataSchemaProperty] = Field(
+    var_schema: Dict[str, SignalMonitoringPlanDataSchemaSchemaValue] = Field(
         description="Structured event field definitions keyed by output field name.",
         alias="schema",
     )
@@ -124,16 +124,19 @@ class SignalMonitoringPlanDataSchema(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "allowExtra": obj.get("allowExtra"),
-                "schema": dict(
-                    (_k, SignalMonitoringPlanDataSchemaProperty.from_dict(_v))
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "allowExtra" in obj:
+            _data["allowExtra"] = obj["allowExtra"]
+        if "schema" in obj:
+            _data["schema"] = (
+                dict(
+                    (_k, SignalMonitoringPlanDataSchemaSchemaValue.from_dict(_v))
                     for _k, _v in obj["schema"].items()
                 )
-                if obj.get("schema") is not None
-                else None,
-            }
-        )
+                if obj["schema"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

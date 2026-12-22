@@ -91,7 +91,10 @@ class TopicLabels(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"category": obj.get("category"), "subcategory": obj.get("subcategory")}
-        )
+        _data: Dict[str, Any] = {}
+        if "category" in obj:
+            _data["category"] = obj["category"]
+        if "subcategory" in obj:
+            _data["subcategory"] = obj["subcategory"]
+        _obj = cls.model_validate(_data)
         return _obj

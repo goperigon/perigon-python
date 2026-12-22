@@ -86,7 +86,10 @@ class SocialLinkedInFeedPostReaction(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"reactionType": obj.get("reactionType"), "count": obj.get("count")}
-        )
+        _data: Dict[str, Any] = {}
+        if "reactionType" in obj:
+            _data["reactionType"] = obj["reactionType"]
+        if "count" in obj:
+            _data["count"] = obj["count"]
+        _obj = cls.model_validate(_data)
         return _obj

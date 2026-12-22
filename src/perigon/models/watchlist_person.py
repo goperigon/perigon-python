@@ -34,12 +34,22 @@ class WatchlistPerson(BaseModel):
     aliases: Optional[List[StrictStr]] = None
     wikidata_id: Optional[StrictStr] = Field(default=None, alias="wikidataId")
     query: Optional[StrictStr] = None
+    instagram_query: Optional[StrictStr] = Field(default=None, alias="instagramQuery")
+    linked_in_query: Optional[StrictStr] = Field(default=None, alias="linkedInQuery")
+    reddit_query: Optional[StrictStr] = Field(default=None, alias="redditQuery")
+    tiktok_query: Optional[StrictStr] = Field(default=None, alias="tiktokQuery")
+    x_query: Optional[StrictStr] = Field(default=None, alias="xQuery")
     __properties: ClassVar[List[str]] = [
         "name",
         "description",
         "aliases",
         "wikidataId",
         "query",
+        "instagramQuery",
+        "linkedInQuery",
+        "redditQuery",
+        "tiktokQuery",
+        "xQuery",
     ]
 
     model_config = ConfigDict(
@@ -104,6 +114,31 @@ class WatchlistPerson(BaseModel):
         if self.query is None and "query" in self.model_fields_set:
             _dict["query"] = None
 
+        # set to None if instagram_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.instagram_query is None and "instagram_query" in self.model_fields_set:
+            _dict["instagramQuery"] = None
+
+        # set to None if linked_in_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.linked_in_query is None and "linked_in_query" in self.model_fields_set:
+            _dict["linkedInQuery"] = None
+
+        # set to None if reddit_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.reddit_query is None and "reddit_query" in self.model_fields_set:
+            _dict["redditQuery"] = None
+
+        # set to None if tiktok_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.tiktok_query is None and "tiktok_query" in self.model_fields_set:
+            _dict["tiktokQuery"] = None
+
+        # set to None if x_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.x_query is None and "x_query" in self.model_fields_set:
+            _dict["xQuery"] = None
+
         return _dict
 
     @classmethod
@@ -115,13 +150,26 @@ class WatchlistPerson(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "description": obj.get("description"),
-                "aliases": obj.get("aliases"),
-                "wikidataId": obj.get("wikidataId"),
-                "query": obj.get("query"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "aliases" in obj:
+            _data["aliases"] = obj["aliases"]
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "query" in obj:
+            _data["query"] = obj["query"]
+        if "instagramQuery" in obj:
+            _data["instagramQuery"] = obj["instagramQuery"]
+        if "linkedInQuery" in obj:
+            _data["linkedInQuery"] = obj["linkedInQuery"]
+        if "redditQuery" in obj:
+            _data["redditQuery"] = obj["redditQuery"]
+        if "tiktokQuery" in obj:
+            _data["tiktokQuery"] = obj["tiktokQuery"]
+        if "xQuery" in obj:
+            _data["xQuery"] = obj["xQuery"]
+        _obj = cls.model_validate(_data)
         return _obj

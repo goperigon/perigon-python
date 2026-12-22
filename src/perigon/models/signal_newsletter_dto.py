@@ -29,7 +29,6 @@ from perigon.models.signal_article_partial_dto import SignalArticlePartialDto
 from perigon.models.signal_newsletter_story_partial_dto import (
     SignalNewsletterStoryPartialDto,
 )
-from perigon.models.x_post import XPost
 
 
 class SignalNewsletterDto(BaseModel):
@@ -64,7 +63,6 @@ class SignalNewsletterDto(BaseModel):
         default=None,
         description="Story details keyed by story identifier for stories cited in the newsletter.",
     )
-    x_posts: Optional[Dict[str, XPost]] = Field(default=None, alias="xPosts")
     __properties: ClassVar[List[str]] = [
         "uuid",
         "createdAt",
@@ -73,7 +71,6 @@ class SignalNewsletterDto(BaseModel):
         "content",
         "articles",
         "stories",
-        "xPosts",
     ]
 
     model_config = ConfigDict(
@@ -133,16 +130,6 @@ class SignalNewsletterDto(BaseModel):
                     else None
                 )
             _dict["stories"] = _field_dict
-        # override the default output from pydantic by calling `to_dict()` of each value in x_posts (dict)
-        _field_dict = {}
-        if self.x_posts:
-            for _key_x_posts in self.x_posts:
-                _field_dict[_key_x_posts] = (
-                    self.x_posts[_key_x_posts].to_dict()
-                    if self.x_posts[_key_x_posts] is not None
-                    else None
-                )
-            _dict["xPosts"] = _field_dict
         # set to None if uuid (nullable) is None
         # and model_fields_set contains the field
         if self.uuid is None and "uuid" in self.model_fields_set:
@@ -178,11 +165,6 @@ class SignalNewsletterDto(BaseModel):
         if self.stories is None and "stories" in self.model_fields_set:
             _dict["stories"] = None
 
-        # set to None if x_posts (nullable) is None
-        # and model_fields_set contains the field
-        if self.x_posts is None and "x_posts" in self.model_fields_set:
-            _dict["xPosts"] = None
-
         return _dict
 
     @classmethod
@@ -194,30 +176,34 @@ class SignalNewsletterDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "uuid": obj.get("uuid"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "title": obj.get("title"),
-                "content": obj.get("content"),
-                "articles": dict(
+        _data: Dict[str, Any] = {}
+        if "uuid" in obj:
+            _data["uuid"] = obj["uuid"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "content" in obj:
+            _data["content"] = obj["content"]
+        if "articles" in obj:
+            _data["articles"] = (
+                dict(
                     (_k, SignalArticlePartialDto.from_dict(_v))
                     for _k, _v in obj["articles"].items()
                 )
-                if obj.get("articles") is not None
-                else None,
-                "stories": dict(
+                if obj["articles"] is not None
+                else None
+            )
+        if "stories" in obj:
+            _data["stories"] = (
+                dict(
                     (_k, SignalNewsletterStoryPartialDto.from_dict(_v))
                     for _k, _v in obj["stories"].items()
                 )
-                if obj.get("stories") is not None
-                else None,
-                "xPosts": dict(
-                    (_k, XPost.from_dict(_v)) for _k, _v in obj["xPosts"].items()
-                )
-                if obj.get("xPosts") is not None
-                else None,
-            }
-        )
+                if obj["stories"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

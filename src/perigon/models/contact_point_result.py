@@ -85,11 +85,12 @@ class ContactPointResult(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "data": ContactPointApiDto.from_dict(obj["data"])
-                if obj.get("data") is not None
+        _data: Dict[str, Any] = {}
+        if "data" in obj:
+            _data["data"] = (
+                ContactPointApiDto.from_dict(obj["data"])
+                if obj["data"] is not None
                 else None
-            }
-        )
+            )
+        _obj = cls.model_validate(_data)
         return _obj

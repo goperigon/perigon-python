@@ -50,10 +50,18 @@ class FilledField(BaseModel):
     def method_validate_enum(cls, value):
         """Validates the enum"""
         if value not in set(
-            ["WEB_SEARCH", "ARTICLE_SEARCH", "LINKEDIN_POST", "REDDIT_POST", "X_POST"]
+            [
+                "ARTICLE_SEARCH",
+                "INSTAGRAM_POST",
+                "LINKEDIN_POST",
+                "REDDIT_POST",
+                "TIKTOK_POST",
+                "WEB_SEARCH",
+                "X_POST",
+            ]
         ):
             raise ValueError(
-                "must be one of enum values ('WEB_SEARCH', 'ARTICLE_SEARCH', 'LINKEDIN_POST', 'REDDIT_POST', 'X_POST')"
+                "must be one of enum values ('ARTICLE_SEARCH', 'INSTAGRAM_POST', 'LINKEDIN_POST', 'REDDIT_POST', 'TIKTOK_POST', 'WEB_SEARCH', 'X_POST')"
             )
         return value
 
@@ -125,16 +133,18 @@ class FilledField(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "field": obj.get("field"),
-                "method": obj.get("method"),
-                "source": obj.get("source"),
-                "sources": [
-                    FilledFieldSource.from_dict(_item) for _item in obj["sources"]
-                ]
-                if obj.get("sources") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "field" in obj:
+            _data["field"] = obj["field"]
+        if "method" in obj:
+            _data["method"] = obj["method"]
+        if "source" in obj:
+            _data["source"] = obj["source"]
+        if "sources" in obj:
+            _data["sources"] = (
+                [FilledFieldSource.from_dict(_item) for _item in obj["sources"]]
+                if obj["sources"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

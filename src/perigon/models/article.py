@@ -666,101 +666,161 @@ class Article(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "url": obj.get("url"),
-                "authorsByline": obj.get("authorsByline"),
-                "articleId": obj.get("articleId"),
-                "clusterId": obj.get("clusterId"),
-                "source": SourceHolder.from_dict(obj["source"])
-                if obj.get("source") is not None
-                else None,
-                "imageUrl": obj.get("imageUrl"),
-                "country": obj.get("country"),
-                "language": obj.get("language"),
-                "pubDate": obj.get("pubDate"),
-                "addDate": obj.get("addDate"),
-                "refreshDate": obj.get("refreshDate"),
-                "score": obj.get("score"),
-                "title": obj.get("title"),
-                "description": obj.get("description"),
-                "content": obj.get("content"),
-                "enContentWordCount": obj.get("enContentWordCount"),
-                "medium": obj.get("medium"),
-                "links": obj.get("links"),
-                "labels": [LabelHolder.from_dict(_item) for _item in obj["labels"]]
-                if obj.get("labels") is not None
-                else None,
-                "eventTypes": [
-                    EventTypeHolder.from_dict(_item) for _item in obj["eventTypes"]
-                ]
-                if obj.get("eventTypes") is not None
-                else None,
-                "matchedAuthors": [
-                    IdNameHolder.from_dict(_item) for _item in obj["matchedAuthors"]
-                ]
-                if obj.get("matchedAuthors") is not None
-                else None,
-                "claim": obj.get("claim"),
-                "verdict": obj.get("verdict"),
-                "keywords": [
-                    KeywordHolder.from_dict(_item) for _item in obj["keywords"]
-                ]
-                if obj.get("keywords") is not None
-                else None,
-                "topics": [TopicHolder.from_dict(_item) for _item in obj["topics"]]
-                if obj.get("topics") is not None
-                else None,
-                "categories": [
-                    CategoryHolder.from_dict(_item) for _item in obj["categories"]
-                ]
-                if obj.get("categories") is not None
-                else None,
-                "taxonomies": [
+        _data: Dict[str, Any] = {}
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "authorsByline" in obj:
+            _data["authorsByline"] = obj["authorsByline"]
+        if "articleId" in obj:
+            _data["articleId"] = obj["articleId"]
+        if "clusterId" in obj:
+            _data["clusterId"] = obj["clusterId"]
+        if "source" in obj:
+            _data["source"] = (
+                SourceHolder.from_dict(obj["source"])
+                if obj["source"] is not None
+                else None
+            )
+        if "imageUrl" in obj:
+            _data["imageUrl"] = obj["imageUrl"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "pubDate" in obj:
+            _data["pubDate"] = obj["pubDate"]
+        if "addDate" in obj:
+            _data["addDate"] = obj["addDate"]
+        if "refreshDate" in obj:
+            _data["refreshDate"] = obj["refreshDate"]
+        if "score" in obj:
+            _data["score"] = obj["score"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "content" in obj:
+            _data["content"] = obj["content"]
+        if "enContentWordCount" in obj:
+            _data["enContentWordCount"] = obj["enContentWordCount"]
+        if "medium" in obj:
+            _data["medium"] = obj["medium"]
+        if "links" in obj:
+            _data["links"] = obj["links"]
+        if "labels" in obj:
+            _data["labels"] = (
+                [LabelHolder.from_dict(_item) for _item in obj["labels"]]
+                if obj["labels"] is not None
+                else None
+            )
+        if "eventTypes" in obj:
+            _data["eventTypes"] = (
+                [EventTypeHolder.from_dict(_item) for _item in obj["eventTypes"]]
+                if obj["eventTypes"] is not None
+                else None
+            )
+        if "matchedAuthors" in obj:
+            _data["matchedAuthors"] = (
+                [IdNameHolder.from_dict(_item) for _item in obj["matchedAuthors"]]
+                if obj["matchedAuthors"] is not None
+                else None
+            )
+        if "claim" in obj:
+            _data["claim"] = obj["claim"]
+        if "verdict" in obj:
+            _data["verdict"] = obj["verdict"]
+        if "keywords" in obj:
+            _data["keywords"] = (
+                [KeywordHolder.from_dict(_item) for _item in obj["keywords"]]
+                if obj["keywords"] is not None
+                else None
+            )
+        if "topics" in obj:
+            _data["topics"] = (
+                [TopicHolder.from_dict(_item) for _item in obj["topics"]]
+                if obj["topics"] is not None
+                else None
+            )
+        if "categories" in obj:
+            _data["categories"] = (
+                [CategoryHolder.from_dict(_item) for _item in obj["categories"]]
+                if obj["categories"] is not None
+                else None
+            )
+        if "taxonomies" in obj:
+            _data["taxonomies"] = (
+                [
                     CategoryWithScoreHolder.from_dict(_item)
                     for _item in obj["taxonomies"]
                 ]
-                if obj.get("taxonomies") is not None
-                else None,
-                "entities": [EntityHolder.from_dict(_item) for _item in obj["entities"]]
-                if obj.get("entities") is not None
-                else None,
-                "companies": [
-                    CompanyHolder.from_dict(_item) for _item in obj["companies"]
-                ]
-                if obj.get("companies") is not None
-                else None,
-                "sentiment": SentimentHolder.from_dict(obj["sentiment"])
-                if obj.get("sentiment") is not None
-                else None,
-                "summary": obj.get("summary"),
-                "shortSummary": obj.get("shortSummary"),
-                "translation": obj.get("translation"),
-                "translatedTitle": obj.get("translatedTitle"),
-                "translatedDescription": obj.get("translatedDescription"),
-                "translatedSummary": obj.get("translatedSummary"),
-                "locations": [
-                    LocationHolder.from_dict(_item) for _item in obj["locations"]
-                ]
-                if obj.get("locations") is not None
-                else None,
-                "reprint": obj.get("reprint"),
-                "reprintGroupId": obj.get("reprintGroupId"),
-                "places": [Place.from_dict(_item) for _item in obj["places"]]
-                if obj.get("places") is not None
-                else None,
-                "people": [PersonHolder.from_dict(_item) for _item in obj["people"]]
-                if obj.get("people") is not None
-                else None,
-                "cluster": ArticleNewsCluster.from_dict(obj["cluster"])
-                if obj.get("cluster") is not None
-                else None,
-                "journalists": [
-                    Journalist.from_dict(_item) for _item in obj["journalists"]
-                ]
-                if obj.get("journalists") is not None
-                else None,
-                "highlights": obj.get("highlights"),
-            }
-        )
+                if obj["taxonomies"] is not None
+                else None
+            )
+        if "entities" in obj:
+            _data["entities"] = (
+                [EntityHolder.from_dict(_item) for _item in obj["entities"]]
+                if obj["entities"] is not None
+                else None
+            )
+        if "companies" in obj:
+            _data["companies"] = (
+                [CompanyHolder.from_dict(_item) for _item in obj["companies"]]
+                if obj["companies"] is not None
+                else None
+            )
+        if "sentiment" in obj:
+            _data["sentiment"] = (
+                SentimentHolder.from_dict(obj["sentiment"])
+                if obj["sentiment"] is not None
+                else None
+            )
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "shortSummary" in obj:
+            _data["shortSummary"] = obj["shortSummary"]
+        if "translation" in obj:
+            _data["translation"] = obj["translation"]
+        if "translatedTitle" in obj:
+            _data["translatedTitle"] = obj["translatedTitle"]
+        if "translatedDescription" in obj:
+            _data["translatedDescription"] = obj["translatedDescription"]
+        if "translatedSummary" in obj:
+            _data["translatedSummary"] = obj["translatedSummary"]
+        if "locations" in obj:
+            _data["locations"] = (
+                [LocationHolder.from_dict(_item) for _item in obj["locations"]]
+                if obj["locations"] is not None
+                else None
+            )
+        if "reprint" in obj:
+            _data["reprint"] = obj["reprint"]
+        if "reprintGroupId" in obj:
+            _data["reprintGroupId"] = obj["reprintGroupId"]
+        if "places" in obj:
+            _data["places"] = (
+                [Place.from_dict(_item) for _item in obj["places"]]
+                if obj["places"] is not None
+                else None
+            )
+        if "people" in obj:
+            _data["people"] = (
+                [PersonHolder.from_dict(_item) for _item in obj["people"]]
+                if obj["people"] is not None
+                else None
+            )
+        if "cluster" in obj:
+            _data["cluster"] = (
+                ArticleNewsCluster.from_dict(obj["cluster"])
+                if obj["cluster"] is not None
+                else None
+            )
+        if "journalists" in obj:
+            _data["journalists"] = (
+                [Journalist.from_dict(_item) for _item in obj["journalists"]]
+                if obj["journalists"] is not None
+                else None
+            )
+        if "highlights" in obj:
+            _data["highlights"] = obj["highlights"]
+        _obj = cls.model_validate(_data)
         return _obj
