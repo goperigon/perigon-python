@@ -210,28 +210,43 @@ class WikiData(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "pageId": obj.get("pageId"),
-                "sectionId": obj.get("sectionId"),
-                "wikiPageId": obj.get("wikiPageId"),
-                "wikiRevisionId": obj.get("wikiRevisionId"),
-                "wikiRevisionTs": obj.get("wikiRevisionTs"),
-                "wikiCode": obj.get("wikiCode"),
-                "wikiNamespace": obj.get("wikiNamespace"),
-                "wikiTitle": obj.get("wikiTitle"),
-                "wikidataId": obj.get("wikidataId"),
-                "wikidataInstanceOf": [
+        _data: Dict[str, Any] = {}
+        if "pageId" in obj:
+            _data["pageId"] = obj["pageId"]
+        if "sectionId" in obj:
+            _data["sectionId"] = obj["sectionId"]
+        if "wikiPageId" in obj:
+            _data["wikiPageId"] = obj["wikiPageId"]
+        if "wikiRevisionId" in obj:
+            _data["wikiRevisionId"] = obj["wikiRevisionId"]
+        if "wikiRevisionTs" in obj:
+            _data["wikiRevisionTs"] = obj["wikiRevisionTs"]
+        if "wikiCode" in obj:
+            _data["wikiCode"] = obj["wikiCode"]
+        if "wikiNamespace" in obj:
+            _data["wikiNamespace"] = obj["wikiNamespace"]
+        if "wikiTitle" in obj:
+            _data["wikiTitle"] = obj["wikiTitle"]
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "wikidataInstanceOf" in obj:
+            _data["wikidataInstanceOf"] = (
+                [
                     WikidataLabelHolder.from_dict(_item)
                     for _item in obj["wikidataInstanceOf"]
                 ]
-                if obj.get("wikidataInstanceOf") is not None
-                else None,
-                "redirectTitles": obj.get("redirectTitles"),
-                "pageviews": obj.get("pageviews"),
-                "title": obj.get("title"),
-                "styleLevel": obj.get("styleLevel"),
-                "content": obj.get("content"),
-            }
-        )
+                if obj["wikidataInstanceOf"] is not None
+                else None
+            )
+        if "redirectTitles" in obj:
+            _data["redirectTitles"] = obj["redirectTitles"]
+        if "pageviews" in obj:
+            _data["pageviews"] = obj["pageviews"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "styleLevel" in obj:
+            _data["styleLevel"] = obj["styleLevel"]
+        if "content" in obj:
+            _data["content"] = obj["content"]
+        _obj = cls.model_validate(_data)
         return _obj

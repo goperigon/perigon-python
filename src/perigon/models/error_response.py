@@ -97,11 +97,12 @@ class ErrorResponse(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "status": obj.get("status"),
-                "message": obj.get("message"),
-                "timestamp": obj.get("timestamp"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "message" in obj:
+            _data["message"] = obj["message"]
+        if "timestamp" in obj:
+            _data["timestamp"] = obj["timestamp"]
+        _obj = cls.model_validate(_data)
         return _obj

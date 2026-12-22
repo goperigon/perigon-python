@@ -125,11 +125,46 @@ class ArrayElementSpec(BaseModel):
     def _coerce_oneof_input(cls, data: Any) -> Any:
         if isinstance(data, cls):
             return data
+        _variants = (
+            BooleanSpec,
+            DateSpec,
+            DatetimeSpec,
+            EnumSpec,
+            IntegerProperty,
+            NumberProperty,
+            ObjectSpec,
+            StringSpec,
+            UrlSpec,
+        )
         if isinstance(data, dict):
             if "actual_instance" in data:
+                actual = data["actual_instance"]
+                if (
+                    isinstance(actual, BaseModel)
+                    and type(actual) is not BaseModel
+                    and not isinstance(actual, _variants)
+                    and any(
+                        issubclass(_variant, type(actual)) for _variant in _variants
+                    )
+                ):
+                    return {
+                        "actual_instance": cls.from_dict(
+                            actual.model_dump(by_alias=True, exclude_unset=True)
+                        ).actual_instance
+                    }
                 return data
             return {"actual_instance": cls.from_dict(data).actual_instance}
         if isinstance(data, BaseModel):
+            if (
+                type(data) is not BaseModel
+                and not isinstance(data, _variants)
+                and any(issubclass(_variant, type(data)) for _variant in _variants)
+            ):
+                return {
+                    "actual_instance": cls.from_dict(
+                        data.model_dump(by_alias=True, exclude_unset=True)
+                    ).actual_instance
+                }
             return {"actual_instance": data}
         return data
 

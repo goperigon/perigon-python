@@ -95,7 +95,10 @@ class KeywordHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"name": obj.get("name"), "weight": obj.get("weight")}
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "weight" in obj:
+            _data["weight"] = obj["weight"]
+        _obj = cls.model_validate(_data)
         return _obj

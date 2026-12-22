@@ -228,43 +228,65 @@ class Person(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "wikidataId": obj.get("wikidataId"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "name": obj.get("name"),
-                "gender": WikidataLabelHolder.from_dict(obj["gender"])
-                if obj.get("gender") is not None
-                else None,
-                "dateOfBirth": WikidataDateHolder.from_dict(obj["dateOfBirth"])
-                if obj.get("dateOfBirth") is not None
-                else None,
-                "dateOfDeath": WikidataDateHolder.from_dict(obj["dateOfDeath"])
-                if obj.get("dateOfDeath") is not None
-                else None,
-                "description": obj.get("description"),
-                "aliases": obj.get("aliases"),
-                "occupation": [
-                    WikidataLabelHolder.from_dict(_item) for _item in obj["occupation"]
-                ]
-                if obj.get("occupation") is not None
-                else None,
-                "position": [
-                    WikidataPositionHolder.from_dict(_item) for _item in obj["position"]
-                ]
-                if obj.get("position") is not None
-                else None,
-                "politicalParty": [
+        _data: Dict[str, Any] = {}
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "gender" in obj:
+            _data["gender"] = (
+                WikidataLabelHolder.from_dict(obj["gender"])
+                if obj["gender"] is not None
+                else None
+            )
+        if "dateOfBirth" in obj:
+            _data["dateOfBirth"] = (
+                WikidataDateHolder.from_dict(obj["dateOfBirth"])
+                if obj["dateOfBirth"] is not None
+                else None
+            )
+        if "dateOfDeath" in obj:
+            _data["dateOfDeath"] = (
+                WikidataDateHolder.from_dict(obj["dateOfDeath"])
+                if obj["dateOfDeath"] is not None
+                else None
+            )
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "aliases" in obj:
+            _data["aliases"] = obj["aliases"]
+        if "occupation" in obj:
+            _data["occupation"] = (
+                [WikidataLabelHolder.from_dict(_item) for _item in obj["occupation"]]
+                if obj["occupation"] is not None
+                else None
+            )
+        if "position" in obj:
+            _data["position"] = (
+                [WikidataPositionHolder.from_dict(_item) for _item in obj["position"]]
+                if obj["position"] is not None
+                else None
+            )
+        if "politicalParty" in obj:
+            _data["politicalParty"] = (
+                [
                     WikidataPoliticalPartyHolder.from_dict(_item)
                     for _item in obj["politicalParty"]
                 ]
-                if obj.get("politicalParty") is not None
-                else None,
-                "image": ImageHolder.from_dict(obj["image"])
-                if obj.get("image") is not None
-                else None,
-                "abstract": obj.get("abstract"),
-            }
-        )
+                if obj["politicalParty"] is not None
+                else None
+            )
+        if "image" in obj:
+            _data["image"] = (
+                ImageHolder.from_dict(obj["image"])
+                if obj["image"] is not None
+                else None
+            )
+        if "abstract" in obj:
+            _data["abstract"] = obj["abstract"]
+        _obj = cls.model_validate(_data)
         return _obj

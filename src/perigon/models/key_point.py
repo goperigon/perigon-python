@@ -95,7 +95,10 @@ class KeyPoint(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"point": obj.get("point"), "references": obj.get("references")}
-        )
+        _data: Dict[str, Any] = {}
+        if "point" in obj:
+            _data["point"] = obj["point"]
+        if "references" in obj:
+            _data["references"] = obj["references"]
+        _obj = cls.model_validate(_data)
         return _obj

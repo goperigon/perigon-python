@@ -93,5 +93,10 @@ class EventTypeHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"name": obj.get("name"), "type": obj.get("type")})
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        _obj = cls.model_validate(_data)
         return _obj

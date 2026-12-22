@@ -24,6 +24,7 @@ from perigon import (
     PrimitiveSpec,
     SignalApiCreateBody,
     SignalMonitoringPlanDataSchema,
+    SignalMonitoringPlanDataSchemaProperty,
     SignalMonitoringPlanDataSchemaSchemaValue,
     StringSpec,
     UrlSpec,
@@ -46,8 +47,8 @@ def _full_data_schema_payload() -> dict[str, Any]:
             "announcedDate": {"type": "DATE"},
             "publishedAt": {"type": "DATETIME"},
             "status": {"type": "ENUM", "values": ["ANNOUNCED", "COMPLETED"]},
-            "headcount": {"type": "INTEGER", "minimum": 0},
-            "dealValue": {"type": "NUMBER", "minimum": 0.0},
+            "headcount": {"type": "INTEGER", "min": 0, "max": 10000},
+            "dealValue": {"type": "NUMBER", "min": 0.0, "max": 1e9},
             "sourceUrl": {"type": "URL"},
             "tags": {
                 "type": "ARRAY",
@@ -86,7 +87,11 @@ def _assert_all_ten_variants(schema: SignalMonitoringPlanDataSchema) -> None:
     assert isinstance(fields["status"].actual_instance, EnumSpec)
     assert fields["status"].actual_instance.values == ["ANNOUNCED", "COMPLETED"]
     assert isinstance(fields["headcount"].actual_instance, IntegerProperty)
+    assert fields["headcount"].actual_instance.min == 0
+    assert fields["headcount"].actual_instance.max == 10000
     assert isinstance(fields["dealValue"].actual_instance, NumberProperty)
+    assert fields["dealValue"].actual_instance.min == 0.0
+    assert fields["dealValue"].actual_instance.max == 1e9
     assert isinstance(fields["sourceUrl"].actual_instance, UrlSpec)
 
     tags = fields["tags"].actual_instance
@@ -132,6 +137,8 @@ def test_create_monitor_api_serializes_and_deserializes_data_schema() -> None:
         "version": "V1",
         "schema": {
             "company": {"type": "STRING", "description": "Company name"},
+            "headcount": {"type": "INTEGER", "min": 0, "max": 10000},
+            "dealValue": {"type": "NUMBER", "min": 0.5, "max": 99.5},
             "tags": {"type": "ARRAY", "element": {"type": "STRING"}},
             "meta": {
                 "type": "OBJECT",
@@ -162,6 +169,12 @@ def test_create_monitor_api_serializes_and_deserializes_data_schema() -> None:
             var_schema={
                 "company": SignalMonitoringPlanDataSchemaSchemaValue(
                     StringSpec(type="STRING", description="Company name")
+                ),
+                "headcount": SignalMonitoringPlanDataSchemaSchemaValue(
+                    IntegerProperty(type="INTEGER", min=0, max=10000)
+                ),
+                "dealValue": SignalMonitoringPlanDataSchemaSchemaValue(
+                    NumberProperty(type="NUMBER", min=0.5, max=99.5)
                 ),
                 "tags": SignalMonitoringPlanDataSchemaSchemaValue(
                     ArraySpec(
@@ -196,6 +209,14 @@ def test_create_monitor_api_serializes_and_deserializes_data_schema() -> None:
     returned_fields = result.data.data_schema.var_schema
     assert isinstance(returned_fields["company"].actual_instance, StringSpec)
     assert returned_fields["company"].actual_instance.description == "Company name"
+    headcount = returned_fields["headcount"].actual_instance
+    assert isinstance(headcount, IntegerProperty)
+    assert headcount.min == 0
+    assert headcount.max == 10000
+    deal_value = returned_fields["dealValue"].actual_instance
+    assert isinstance(deal_value, NumberProperty)
+    assert deal_value.min == 0.5
+    assert deal_value.max == 99.5
     tags = returned_fields["tags"].actual_instance
     assert isinstance(tags, ArraySpec)
     assert isinstance(tags.element.actual_instance, StringSpec)
@@ -203,6 +224,39 @@ def test_create_monitor_api_serializes_and_deserializes_data_schema() -> None:
     assert isinstance(meta, ObjectSpec)
     assert isinstance(meta.shape["owner"].actual_instance, EnumSpec)
     assert meta.shape["owner"].actual_instance.values == ["A", "B"]
+
+
+def test_data_schema_accepts_base_property_instances() -> None:
+    base_prop = SignalMonitoringPlanDataSchemaProperty(
+        type="STRING",
+        description="Company name",
+        required=True,
+    )
+
+    schema = SignalMonitoringPlanDataSchema(
+        version="V1",
+        var_schema={"name": base_prop},
+    )
+    wrapped = SignalMonitoringPlanDataSchemaSchemaValue(base_prop)
+
+    for field in (schema.var_schema["name"], wrapped):
+        assert isinstance(field.actual_instance, StringSpec)
+        assert field.actual_instance.description == "Company name"
+        assert field.actual_instance.required is True
+
+    assert schema.model_dump(mode="json", by_alias=True, exclude_unset=True) == {
+        "version": "V1",
+        "schema": {
+            "name": {
+                "type": "STRING",
+                "description": "Company name",
+                "required": True,
+            }
+        },
+    }
+
+    with pytest.raises((ValidationError, ValueError)):
+        PrimitiveSpec(SignalMonitoringPlanDataSchemaProperty(type="ARRAY"))
 
 
 def test_data_schema_rejects_missing_or_unknown_discriminator() -> None:

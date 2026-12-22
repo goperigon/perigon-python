@@ -337,56 +337,90 @@ class SignalApiUpdateBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "classificationType": obj.get("classificationType"),
-                "monitoringObjective": obj.get("monitoringObjective"),
-                "prompt": obj.get("prompt"),
-                "dataSchema": SignalMonitoringPlanDataSchema.from_dict(
-                    obj["dataSchema"]
-                )
-                if obj.get("dataSchema") is not None
-                else None,
-                "newsletterConfig": SignalMonitoringPlanNewsletterConfig.from_dict(
-                    obj["newsletterConfig"]
-                )
-                if obj.get("newsletterConfig") is not None
-                else None,
-                "entityGroups": [
-                    EntityGroup.from_dict(_item) for _item in obj["entityGroups"]
-                ]
-                if obj.get("entityGroups") is not None
-                else None,
-                "query": ComplexAllEndpointQuery.from_dict(obj["query"])
-                if obj.get("query") is not None
-                else None,
-                "instagramQuery": SignalInstagramQuery.from_dict(obj["instagramQuery"])
-                if obj.get("instagramQuery") is not None
-                else None,
-                "linkedInQuery": SignalLinkedInQuery.from_dict(obj["linkedInQuery"])
-                if obj.get("linkedInQuery") is not None
-                else None,
-                "redditQuery": SignalRedditQuery.from_dict(obj["redditQuery"])
-                if obj.get("redditQuery") is not None
-                else None,
-                "tiktokQuery": SignalTikTokQuery.from_dict(obj["tiktokQuery"])
-                if obj.get("tiktokQuery") is not None
-                else None,
-                "podcastQuery": SignalPodcastQuery.from_dict(obj["podcastQuery"])
-                if obj.get("podcastQuery") is not None
-                else None,
-                "youtubeQuery": SignalYoutubeQuery.from_dict(obj["youtubeQuery"])
-                if obj.get("youtubeQuery") is not None
-                else None,
-                "schedulePolicy": SignalSchedulePolicy.from_dict(obj["schedulePolicy"])
-                if obj.get("schedulePolicy") is not None
-                else None,
-                "watchlistId": obj.get("watchlistId"),
-                "contactPointIds": obj.get("contactPointIds"),
-                "xQuery": SignalXQuery.from_dict(obj["xQuery"])
-                if obj.get("xQuery") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "classificationType" in obj:
+            _data["classificationType"] = obj["classificationType"]
+        if "monitoringObjective" in obj:
+            _data["monitoringObjective"] = obj["monitoringObjective"]
+        if "prompt" in obj:
+            _data["prompt"] = obj["prompt"]
+        if "dataSchema" in obj:
+            _data["dataSchema"] = (
+                SignalMonitoringPlanDataSchema.from_dict(obj["dataSchema"])
+                if obj["dataSchema"] is not None
+                else None
+            )
+        if "newsletterConfig" in obj:
+            _data["newsletterConfig"] = (
+                SignalMonitoringPlanNewsletterConfig.from_dict(obj["newsletterConfig"])
+                if obj["newsletterConfig"] is not None
+                else None
+            )
+        if "entityGroups" in obj:
+            _data["entityGroups"] = (
+                [EntityGroup.from_dict(_item) for _item in obj["entityGroups"]]
+                if obj["entityGroups"] is not None
+                else None
+            )
+        if "query" in obj:
+            _data["query"] = (
+                ComplexAllEndpointQuery.from_dict(obj["query"])
+                if obj["query"] is not None
+                else None
+            )
+        if "instagramQuery" in obj:
+            _data["instagramQuery"] = (
+                SignalInstagramQuery.from_dict(obj["instagramQuery"])
+                if obj["instagramQuery"] is not None
+                else None
+            )
+        if "linkedInQuery" in obj:
+            _data["linkedInQuery"] = (
+                SignalLinkedInQuery.from_dict(obj["linkedInQuery"])
+                if obj["linkedInQuery"] is not None
+                else None
+            )
+        if "redditQuery" in obj:
+            _data["redditQuery"] = (
+                SignalRedditQuery.from_dict(obj["redditQuery"])
+                if obj["redditQuery"] is not None
+                else None
+            )
+        if "tiktokQuery" in obj:
+            _data["tiktokQuery"] = (
+                SignalTikTokQuery.from_dict(obj["tiktokQuery"])
+                if obj["tiktokQuery"] is not None
+                else None
+            )
+        if "podcastQuery" in obj:
+            _data["podcastQuery"] = (
+                SignalPodcastQuery.from_dict(obj["podcastQuery"])
+                if obj["podcastQuery"] is not None
+                else None
+            )
+        if "youtubeQuery" in obj:
+            _data["youtubeQuery"] = (
+                SignalYoutubeQuery.from_dict(obj["youtubeQuery"])
+                if obj["youtubeQuery"] is not None
+                else None
+            )
+        if "schedulePolicy" in obj:
+            _data["schedulePolicy"] = (
+                SignalSchedulePolicy.from_dict(obj["schedulePolicy"])
+                if obj["schedulePolicy"] is not None
+                else None
+            )
+        if "watchlistId" in obj:
+            _data["watchlistId"] = obj["watchlistId"]
+        if "contactPointIds" in obj:
+            _data["contactPointIds"] = obj["contactPointIds"]
+        if "xQuery" in obj:
+            _data["xQuery"] = (
+                SignalXQuery.from_dict(obj["xQuery"])
+                if obj["xQuery"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

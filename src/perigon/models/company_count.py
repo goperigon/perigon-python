@@ -117,13 +117,16 @@ class CompanyCount(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "name": obj.get("name"),
-                "domains": obj.get("domains"),
-                "symbols": obj.get("symbols"),
-                "count": obj.get("count"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "domains" in obj:
+            _data["domains"] = obj["domains"]
+        if "symbols" in obj:
+            _data["symbols"] = obj["symbols"]
+        if "count" in obj:
+            _data["count"] = obj["count"]
+        _obj = cls.model_validate(_data)
         return _obj

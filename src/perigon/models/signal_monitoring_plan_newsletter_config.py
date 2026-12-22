@@ -106,10 +106,10 @@ class SignalMonitoringPlanNewsletterConfig(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "citations": obj.get("citations"),
-                "storyCitationResolvingType": obj.get("storyCitationResolvingType"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "citations" in obj:
+            _data["citations"] = obj["citations"]
+        if "storyCitationResolvingType" in obj:
+            _data["storyCitationResolvingType"] = obj["storyCitationResolvingType"]
+        _obj = cls.model_validate(_data)
         return _obj

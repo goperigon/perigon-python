@@ -98,12 +98,14 @@ class BooleanSpec(SignalMonitoringPlanDataSchemaProperty):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "description": obj.get("description"),
-                "nullable": obj.get("nullable"),
-                "required": obj.get("required"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        _obj = cls.model_validate(_data)
         return _obj

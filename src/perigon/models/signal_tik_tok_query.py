@@ -202,20 +202,30 @@ class SignalTikTokQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "keywords": obj.get("keywords"),
-                "matchMode": obj.get("matchMode"),
-                "handles": obj.get("handles"),
-                "excludeHandles": obj.get("excludeHandles"),
-                "language": obj.get("language"),
-                "country": obj.get("country"),
-                "searchFields": obj.get("searchFields"),
-                "excludeKeywords": obj.get("excludeKeywords"),
-                "excludeLinkOnlyMatches": obj.get("excludeLinkOnlyMatches"),
-                "minFollowers": obj.get("minFollowers"),
-                "maxFollowers": obj.get("maxFollowers"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "keywords" in obj:
+            _data["keywords"] = obj["keywords"]
+        if "matchMode" in obj:
+            _data["matchMode"] = obj["matchMode"]
+        if "handles" in obj:
+            _data["handles"] = obj["handles"]
+        if "excludeHandles" in obj:
+            _data["excludeHandles"] = obj["excludeHandles"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "country" in obj:
+            _data["country"] = obj["country"]
+        if "searchFields" in obj:
+            _data["searchFields"] = obj["searchFields"]
+        if "excludeKeywords" in obj:
+            _data["excludeKeywords"] = obj["excludeKeywords"]
+        if "excludeLinkOnlyMatches" in obj:
+            _data["excludeLinkOnlyMatches"] = obj["excludeLinkOnlyMatches"]
+        if "minFollowers" in obj:
+            _data["minFollowers"] = obj["minFollowers"]
+        if "maxFollowers" in obj:
+            _data["maxFollowers"] = obj["maxFollowers"]
+        _obj = cls.model_validate(_data)
         return _obj

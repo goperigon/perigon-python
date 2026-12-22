@@ -95,7 +95,10 @@ class PersonHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {"wikidataId": obj.get("wikidataId"), "name": obj.get("name")}
-        )
+        _data: Dict[str, Any] = {}
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        _obj = cls.model_validate(_data)
         return _obj

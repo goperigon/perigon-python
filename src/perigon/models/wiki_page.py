@@ -249,36 +249,55 @@ class WikiPage(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "scrapedAt": obj.get("scrapedAt"),
-                "wikiPageId": obj.get("wikiPageId"),
-                "wikiRevisionId": obj.get("wikiRevisionId"),
-                "wikiRevisionTs": obj.get("wikiRevisionTs"),
-                "wikiCode": obj.get("wikiCode"),
-                "wikiNamespace": obj.get("wikiNamespace"),
-                "wikiTitle": obj.get("wikiTitle"),
-                "url": obj.get("url"),
-                "topImage": obj.get("topImage"),
-                "wikidataId": obj.get("wikidataId"),
-                "wikidataInstanceOf": [
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "scrapedAt" in obj:
+            _data["scrapedAt"] = obj["scrapedAt"]
+        if "wikiPageId" in obj:
+            _data["wikiPageId"] = obj["wikiPageId"]
+        if "wikiRevisionId" in obj:
+            _data["wikiRevisionId"] = obj["wikiRevisionId"]
+        if "wikiRevisionTs" in obj:
+            _data["wikiRevisionTs"] = obj["wikiRevisionTs"]
+        if "wikiCode" in obj:
+            _data["wikiCode"] = obj["wikiCode"]
+        if "wikiNamespace" in obj:
+            _data["wikiNamespace"] = obj["wikiNamespace"]
+        if "wikiTitle" in obj:
+            _data["wikiTitle"] = obj["wikiTitle"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "topImage" in obj:
+            _data["topImage"] = obj["topImage"]
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "wikidataInstanceOf" in obj:
+            _data["wikidataInstanceOf"] = (
+                [
                     WikidataLabelHolder.from_dict(_item)
                     for _item in obj["wikidataInstanceOf"]
                 ]
-                if obj.get("wikidataInstanceOf") is not None
-                else None,
-                "redirectTitles": obj.get("redirectTitles"),
-                "summary": obj.get("summary"),
-                "sections": [
-                    WikiPageSectionHolder.from_dict(_item) for _item in obj["sections"]
-                ]
-                if obj.get("sections") is not None
-                else None,
-                "categories": obj.get("categories"),
-                "externalLinks": obj.get("externalLinks"),
-                "references": obj.get("references"),
-                "pageviews": obj.get("pageviews"),
-            }
-        )
+                if obj["wikidataInstanceOf"] is not None
+                else None
+            )
+        if "redirectTitles" in obj:
+            _data["redirectTitles"] = obj["redirectTitles"]
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "sections" in obj:
+            _data["sections"] = (
+                [WikiPageSectionHolder.from_dict(_item) for _item in obj["sections"]]
+                if obj["sections"] is not None
+                else None
+            )
+        if "categories" in obj:
+            _data["categories"] = obj["categories"]
+        if "externalLinks" in obj:
+            _data["externalLinks"] = obj["externalLinks"]
+        if "references" in obj:
+            _data["references"] = obj["references"]
+        if "pageviews" in obj:
+            _data["pageviews"] = obj["pageviews"]
+        _obj = cls.model_validate(_data)
         return _obj

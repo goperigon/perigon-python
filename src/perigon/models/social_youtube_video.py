@@ -169,22 +169,34 @@ class SocialYoutubeVideo(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "url": obj.get("url"),
-                "title": obj.get("title"),
-                "description": obj.get("description"),
-                "thumbnailUrl": obj.get("thumbnailUrl"),
-                "publishedAt": obj.get("publishedAt"),
-                "publishedTimeText": obj.get("publishedTimeText"),
-                "durationSec": obj.get("durationSec"),
-                "viewCount": obj.get("viewCount"),
-                "likeCount": obj.get("likeCount"),
-                "channel": SocialYoutubeChannel.from_dict(obj["channel"])
-                if obj.get("channel") is not None
-                else None,
-                "isShort": obj.get("isShort"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "thumbnailUrl" in obj:
+            _data["thumbnailUrl"] = obj["thumbnailUrl"]
+        if "publishedAt" in obj:
+            _data["publishedAt"] = obj["publishedAt"]
+        if "publishedTimeText" in obj:
+            _data["publishedTimeText"] = obj["publishedTimeText"]
+        if "durationSec" in obj:
+            _data["durationSec"] = obj["durationSec"]
+        if "viewCount" in obj:
+            _data["viewCount"] = obj["viewCount"]
+        if "likeCount" in obj:
+            _data["likeCount"] = obj["likeCount"]
+        if "channel" in obj:
+            _data["channel"] = (
+                SocialYoutubeChannel.from_dict(obj["channel"])
+                if obj["channel"] is not None
+                else None
+            )
+        if "isShort" in obj:
+            _data["isShort"] = obj["isShort"]
+        _obj = cls.model_validate(_data)
         return _obj

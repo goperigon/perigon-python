@@ -104,14 +104,14 @@ class SignalSchedulePolicy(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "intervals": [
-                    ScheduleInterval.from_dict(_item) for _item in obj["intervals"]
-                ]
-                if obj.get("intervals") is not None
-                else None,
-                "timezoneId": obj.get("timezoneId"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "intervals" in obj:
+            _data["intervals"] = (
+                [ScheduleInterval.from_dict(_item) for _item in obj["intervals"]]
+                if obj["intervals"] is not None
+                else None
+            )
+        if "timezoneId" in obj:
+            _data["timezoneId"] = obj["timezoneId"]
+        _obj = cls.model_validate(_data)
         return _obj

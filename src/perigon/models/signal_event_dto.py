@@ -290,34 +290,51 @@ class SignalEventDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "uuid": obj.get("uuid"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "eventDate": obj.get("eventDate"),
-                "eventType": obj.get("eventType"),
-                "data": obj.get("data"),
-                "relatedArticleIds": obj.get("relatedArticleIds"),
-                "articles": dict(
+        _data: Dict[str, Any] = {}
+        if "uuid" in obj:
+            _data["uuid"] = obj["uuid"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "eventDate" in obj:
+            _data["eventDate"] = obj["eventDate"]
+        if "eventType" in obj:
+            _data["eventType"] = obj["eventType"]
+        if "data" in obj:
+            _data["data"] = obj["data"]
+        if "relatedArticleIds" in obj:
+            _data["relatedArticleIds"] = obj["relatedArticleIds"]
+        if "articles" in obj:
+            _data["articles"] = (
+                dict(
                     (_k, SignalArticlePartialDto.from_dict(_v))
                     for _k, _v in obj["articles"].items()
                 )
-                if obj.get("articles") is not None
-                else None,
-                "entities": [
-                    MatchedEntityData.from_dict(_item) for _item in obj["entities"]
-                ]
-                if obj.get("entities") is not None
-                else None,
-                "summary": obj.get("summary"),
-                "fillbotMetadata": FillbotMetadata.from_dict(obj["fillbotMetadata"])
-                if obj.get("fillbotMetadata") is not None
-                else None,
-                "fillbotScheduleAt": obj.get("fillbotScheduleAt"),
-                "fillbotLastRunAt": obj.get("fillbotLastRunAt"),
-                "fillbotStatus": obj.get("fillbotStatus"),
-                "duplicate": obj.get("duplicate"),
-            }
-        )
+                if obj["articles"] is not None
+                else None
+            )
+        if "entities" in obj:
+            _data["entities"] = (
+                [MatchedEntityData.from_dict(_item) for _item in obj["entities"]]
+                if obj["entities"] is not None
+                else None
+            )
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "fillbotMetadata" in obj:
+            _data["fillbotMetadata"] = (
+                FillbotMetadata.from_dict(obj["fillbotMetadata"])
+                if obj["fillbotMetadata"] is not None
+                else None
+            )
+        if "fillbotScheduleAt" in obj:
+            _data["fillbotScheduleAt"] = obj["fillbotScheduleAt"]
+        if "fillbotLastRunAt" in obj:
+            _data["fillbotLastRunAt"] = obj["fillbotLastRunAt"]
+        if "fillbotStatus" in obj:
+            _data["fillbotStatus"] = obj["fillbotStatus"]
+        if "duplicate" in obj:
+            _data["duplicate"] = obj["duplicate"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -103,11 +103,12 @@ class Question(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "question": obj.get("question"),
-                "answer": obj.get("answer"),
-                "references": obj.get("references"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "question" in obj:
+            _data["question"] = obj["question"]
+        if "answer" in obj:
+            _data["answer"] = obj["answer"]
+        if "references" in obj:
+            _data["references"] = obj["references"]
+        _obj = cls.model_validate(_data)
         return _obj

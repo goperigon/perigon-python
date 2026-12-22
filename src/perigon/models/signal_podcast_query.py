@@ -171,16 +171,22 @@ class SignalPodcastQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "query": obj.get("query"),
-                "language": obj.get("language"),
-                "searchFields": obj.get("searchFields"),
-                "hasGuests": obj.get("hasGuests"),
-                "hasSponsors": obj.get("hasSponsors"),
-                "minAudienceSize": obj.get("minAudienceSize"),
-                "maxAudienceSize": obj.get("maxAudienceSize"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "query" in obj:
+            _data["query"] = obj["query"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "searchFields" in obj:
+            _data["searchFields"] = obj["searchFields"]
+        if "hasGuests" in obj:
+            _data["hasGuests"] = obj["hasGuests"]
+        if "hasSponsors" in obj:
+            _data["hasSponsors"] = obj["hasSponsors"]
+        if "minAudienceSize" in obj:
+            _data["minAudienceSize"] = obj["minAudienceSize"]
+        if "maxAudienceSize" in obj:
+            _data["maxAudienceSize"] = obj["maxAudienceSize"]
+        _obj = cls.model_validate(_data)
         return _obj

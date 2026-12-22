@@ -127,14 +127,18 @@ class SymbolHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "symbol": obj.get("symbol"),
-                "exchange": obj.get("exchange"),
-                "exchangeShortName": obj.get("exchangeShortName"),
-                "ipoDate": obj.get("ipoDate"),
-                "isin": obj.get("isin"),
-                "cusip": obj.get("cusip"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "symbol" in obj:
+            _data["symbol"] = obj["symbol"]
+        if "exchange" in obj:
+            _data["exchange"] = obj["exchange"]
+        if "exchangeShortName" in obj:
+            _data["exchangeShortName"] = obj["exchangeShortName"]
+        if "ipoDate" in obj:
+            _data["ipoDate"] = obj["ipoDate"]
+        if "isin" in obj:
+            _data["isin"] = obj["isin"]
+        if "cusip" in obj:
+            _data["cusip"] = obj["cusip"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -176,25 +176,34 @@ class SignalNewsletterDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "uuid": obj.get("uuid"),
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "title": obj.get("title"),
-                "content": obj.get("content"),
-                "articles": dict(
+        _data: Dict[str, Any] = {}
+        if "uuid" in obj:
+            _data["uuid"] = obj["uuid"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "content" in obj:
+            _data["content"] = obj["content"]
+        if "articles" in obj:
+            _data["articles"] = (
+                dict(
                     (_k, SignalArticlePartialDto.from_dict(_v))
                     for _k, _v in obj["articles"].items()
                 )
-                if obj.get("articles") is not None
-                else None,
-                "stories": dict(
+                if obj["articles"] is not None
+                else None
+            )
+        if "stories" in obj:
+            _data["stories"] = (
+                dict(
                     (_k, SignalNewsletterStoryPartialDto.from_dict(_v))
                     for _k, _v in obj["stories"].items()
                 )
-                if obj.get("stories") is not None
-                else None,
-            }
-        )
+                if obj["stories"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

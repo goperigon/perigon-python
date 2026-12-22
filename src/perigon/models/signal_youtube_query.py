@@ -154,15 +154,20 @@ class SignalYoutubeQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "query": obj.get("query"),
-                "channelHandles": obj.get("channelHandles"),
-                "language": obj.get("language"),
-                "region": obj.get("region"),
-                "duration": obj.get("duration"),
-                "includeShorts": obj.get("includeShorts"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "query" in obj:
+            _data["query"] = obj["query"]
+        if "channelHandles" in obj:
+            _data["channelHandles"] = obj["channelHandles"]
+        if "language" in obj:
+            _data["language"] = obj["language"]
+        if "region" in obj:
+            _data["region"] = obj["region"]
+        if "duration" in obj:
+            _data["duration"] = obj["duration"]
+        if "includeShorts" in obj:
+            _data["includeShorts"] = obj["includeShorts"]
+        _obj = cls.model_validate(_data)
         return _obj

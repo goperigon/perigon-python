@@ -235,26 +235,38 @@ class ApiLimitsDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "organizationName": obj.get("organizationName"),
-                "requestsUsed": obj.get("requestsUsed"),
-                "requestLimit": obj.get("requestLimit"),
-                "maxPageSize": obj.get("maxPageSize"),
-                "paginationLimit": obj.get("paginationLimit"),
-                "articleContentTruncation": obj.get("articleContentTruncation"),
-                "since": obj.get("since"),
-                "lastMadeAt": obj.get("lastMadeAt"),
-                "resetAt": obj.get("resetAt"),
-                "subscriptionCancelAt": obj.get("subscriptionCancelAt"),
-                "keyStatuses": [
-                    ApiKeyStatus.from_dict(_item) for _item in obj["keyStatuses"]
-                ]
-                if obj.get("keyStatuses") is not None
-                else None,
-                "credits": CreditSummaryDto.from_dict(obj["credits"])
-                if obj.get("credits") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "organizationName" in obj:
+            _data["organizationName"] = obj["organizationName"]
+        if "requestsUsed" in obj:
+            _data["requestsUsed"] = obj["requestsUsed"]
+        if "requestLimit" in obj:
+            _data["requestLimit"] = obj["requestLimit"]
+        if "maxPageSize" in obj:
+            _data["maxPageSize"] = obj["maxPageSize"]
+        if "paginationLimit" in obj:
+            _data["paginationLimit"] = obj["paginationLimit"]
+        if "articleContentTruncation" in obj:
+            _data["articleContentTruncation"] = obj["articleContentTruncation"]
+        if "since" in obj:
+            _data["since"] = obj["since"]
+        if "lastMadeAt" in obj:
+            _data["lastMadeAt"] = obj["lastMadeAt"]
+        if "resetAt" in obj:
+            _data["resetAt"] = obj["resetAt"]
+        if "subscriptionCancelAt" in obj:
+            _data["subscriptionCancelAt"] = obj["subscriptionCancelAt"]
+        if "keyStatuses" in obj:
+            _data["keyStatuses"] = (
+                [ApiKeyStatus.from_dict(_item) for _item in obj["keyStatuses"]]
+                if obj["keyStatuses"] is not None
+                else None
+            )
+        if "credits" in obj:
+            _data["credits"] = (
+                CreditSummaryDto.from_dict(obj["credits"])
+                if obj["credits"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

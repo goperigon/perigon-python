@@ -105,11 +105,12 @@ class StatResult(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "status": obj.get("status"),
-                "results": obj.get("results"),
-                "numResults": obj.get("numResults"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "results" in obj:
+            _data["results"] = obj["results"]
+        if "numResults" in obj:
+            _data["numResults"] = obj["numResults"]
+        _obj = cls.model_validate(_data)
         return _obj

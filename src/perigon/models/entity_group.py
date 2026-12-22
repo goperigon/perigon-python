@@ -92,10 +92,10 @@ class EntityGroup(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "groupReference": obj.get("groupReference"),
-                "description": obj.get("description"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "groupReference" in obj:
+            _data["groupReference"] = obj["groupReference"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        _obj = cls.model_validate(_data)
         return _obj

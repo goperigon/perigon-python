@@ -607,100 +607,146 @@ class ArticleNewsCluster(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "createdAt": obj.get("createdAt"),
-                "updatedAt": obj.get("updatedAt"),
-                "initializedAt": obj.get("initializedAt"),
-                "id": obj.get("id"),
-                "duplicateOf": obj.get("duplicateOf"),
-                "slug": obj.get("slug"),
-                "name": obj.get("name"),
-                "summary": obj.get("summary"),
-                "shortSummary": obj.get("shortSummary"),
-                "summaryReferences": obj.get("summaryReferences"),
-                "imageSource": SourceHolder.from_dict(obj["imageSource"])
-                if obj.get("imageSource") is not None
-                else None,
-                "imageUrl": obj.get("imageUrl"),
-                "keyPoints": [KeyPoint.from_dict(_item) for _item in obj["keyPoints"]]
-                if obj.get("keyPoints") is not None
-                else None,
-                "questions": [Question.from_dict(_item) for _item in obj["questions"]]
-                if obj.get("questions") is not None
-                else None,
-                "uniqueSources": obj.get("uniqueSources"),
-                "sentiment": SentimentHolder.from_dict(obj["sentiment"])
-                if obj.get("sentiment") is not None
-                else None,
-                "uniqueCount": obj.get("uniqueCount"),
-                "reprintCount": obj.get("reprintCount"),
-                "totalCount": obj.get("totalCount"),
-                "countries": [
-                    RecordStatHolder.from_dict(_item) for _item in obj["countries"]
-                ]
-                if obj.get("countries") is not None
-                else None,
-                "topCountries": obj.get("topCountries"),
-                "topics": [RecordStatHolder.from_dict(_item) for _item in obj["topics"]]
-                if obj.get("topics") is not None
-                else None,
-                "topTopics": [
-                    TopicHolder.from_dict(_item) for _item in obj["topTopics"]
-                ]
-                if obj.get("topTopics") is not None
-                else None,
-                "categories": [
-                    RecordStatHolder.from_dict(_item) for _item in obj["categories"]
-                ]
-                if obj.get("categories") is not None
-                else None,
-                "topCategories": [
-                    CategoryHolder.from_dict(_item) for _item in obj["topCategories"]
-                ]
-                if obj.get("topCategories") is not None
-                else None,
-                "taxonomies": [
-                    RecordStatHolder.from_dict(_item) for _item in obj["taxonomies"]
-                ]
-                if obj.get("taxonomies") is not None
-                else None,
-                "topTaxonomies": [
-                    CategoryHolder.from_dict(_item) for _item in obj["topTaxonomies"]
-                ]
-                if obj.get("topTaxonomies") is not None
-                else None,
-                "people": [PersonCount.from_dict(_item) for _item in obj["people"]]
-                if obj.get("people") is not None
-                else None,
-                "topPeople": [
-                    PersonHolder.from_dict(_item) for _item in obj["topPeople"]
-                ]
-                if obj.get("topPeople") is not None
-                else None,
-                "companies": [
-                    CompanyCount.from_dict(_item) for _item in obj["companies"]
-                ]
-                if obj.get("companies") is not None
-                else None,
-                "topCompanies": [
-                    CompanyHolder.from_dict(_item) for _item in obj["topCompanies"]
-                ]
-                if obj.get("topCompanies") is not None
-                else None,
-                "locations": [
-                    LocationCount.from_dict(_item) for _item in obj["locations"]
-                ]
-                if obj.get("locations") is not None
-                else None,
-                "topLocations": [
-                    LocationHolder.from_dict(_item) for _item in obj["topLocations"]
-                ]
-                if obj.get("topLocations") is not None
-                else None,
-                "highlights": obj.get("highlights"),
-                "uniqueSourcesCount": obj.get("uniqueSourcesCount"),
-                "sourceDiversity": obj.get("sourceDiversity"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "updatedAt" in obj:
+            _data["updatedAt"] = obj["updatedAt"]
+        if "initializedAt" in obj:
+            _data["initializedAt"] = obj["initializedAt"]
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "duplicateOf" in obj:
+            _data["duplicateOf"] = obj["duplicateOf"]
+        if "slug" in obj:
+            _data["slug"] = obj["slug"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "shortSummary" in obj:
+            _data["shortSummary"] = obj["shortSummary"]
+        if "summaryReferences" in obj:
+            _data["summaryReferences"] = obj["summaryReferences"]
+        if "imageSource" in obj:
+            _data["imageSource"] = (
+                SourceHolder.from_dict(obj["imageSource"])
+                if obj["imageSource"] is not None
+                else None
+            )
+        if "imageUrl" in obj:
+            _data["imageUrl"] = obj["imageUrl"]
+        if "keyPoints" in obj:
+            _data["keyPoints"] = (
+                [KeyPoint.from_dict(_item) for _item in obj["keyPoints"]]
+                if obj["keyPoints"] is not None
+                else None
+            )
+        if "questions" in obj:
+            _data["questions"] = (
+                [Question.from_dict(_item) for _item in obj["questions"]]
+                if obj["questions"] is not None
+                else None
+            )
+        if "uniqueSources" in obj:
+            _data["uniqueSources"] = obj["uniqueSources"]
+        if "sentiment" in obj:
+            _data["sentiment"] = (
+                SentimentHolder.from_dict(obj["sentiment"])
+                if obj["sentiment"] is not None
+                else None
+            )
+        if "uniqueCount" in obj:
+            _data["uniqueCount"] = obj["uniqueCount"]
+        if "reprintCount" in obj:
+            _data["reprintCount"] = obj["reprintCount"]
+        if "totalCount" in obj:
+            _data["totalCount"] = obj["totalCount"]
+        if "countries" in obj:
+            _data["countries"] = (
+                [RecordStatHolder.from_dict(_item) for _item in obj["countries"]]
+                if obj["countries"] is not None
+                else None
+            )
+        if "topCountries" in obj:
+            _data["topCountries"] = obj["topCountries"]
+        if "topics" in obj:
+            _data["topics"] = (
+                [RecordStatHolder.from_dict(_item) for _item in obj["topics"]]
+                if obj["topics"] is not None
+                else None
+            )
+        if "topTopics" in obj:
+            _data["topTopics"] = (
+                [TopicHolder.from_dict(_item) for _item in obj["topTopics"]]
+                if obj["topTopics"] is not None
+                else None
+            )
+        if "categories" in obj:
+            _data["categories"] = (
+                [RecordStatHolder.from_dict(_item) for _item in obj["categories"]]
+                if obj["categories"] is not None
+                else None
+            )
+        if "topCategories" in obj:
+            _data["topCategories"] = (
+                [CategoryHolder.from_dict(_item) for _item in obj["topCategories"]]
+                if obj["topCategories"] is not None
+                else None
+            )
+        if "taxonomies" in obj:
+            _data["taxonomies"] = (
+                [RecordStatHolder.from_dict(_item) for _item in obj["taxonomies"]]
+                if obj["taxonomies"] is not None
+                else None
+            )
+        if "topTaxonomies" in obj:
+            _data["topTaxonomies"] = (
+                [CategoryHolder.from_dict(_item) for _item in obj["topTaxonomies"]]
+                if obj["topTaxonomies"] is not None
+                else None
+            )
+        if "people" in obj:
+            _data["people"] = (
+                [PersonCount.from_dict(_item) for _item in obj["people"]]
+                if obj["people"] is not None
+                else None
+            )
+        if "topPeople" in obj:
+            _data["topPeople"] = (
+                [PersonHolder.from_dict(_item) for _item in obj["topPeople"]]
+                if obj["topPeople"] is not None
+                else None
+            )
+        if "companies" in obj:
+            _data["companies"] = (
+                [CompanyCount.from_dict(_item) for _item in obj["companies"]]
+                if obj["companies"] is not None
+                else None
+            )
+        if "topCompanies" in obj:
+            _data["topCompanies"] = (
+                [CompanyHolder.from_dict(_item) for _item in obj["topCompanies"]]
+                if obj["topCompanies"] is not None
+                else None
+            )
+        if "locations" in obj:
+            _data["locations"] = (
+                [LocationCount.from_dict(_item) for _item in obj["locations"]]
+                if obj["locations"] is not None
+                else None
+            )
+        if "topLocations" in obj:
+            _data["topLocations"] = (
+                [LocationHolder.from_dict(_item) for _item in obj["topLocations"]]
+                if obj["topLocations"] is not None
+                else None
+            )
+        if "highlights" in obj:
+            _data["highlights"] = obj["highlights"]
+        if "uniqueSourcesCount" in obj:
+            _data["uniqueSourcesCount"] = obj["uniqueSourcesCount"]
+        if "sourceDiversity" in obj:
+            _data["sourceDiversity"] = obj["sourceDiversity"]
+        _obj = cls.model_validate(_data)
         return _obj

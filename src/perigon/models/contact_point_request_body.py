@@ -100,12 +100,14 @@ class ContactPointRequestBody(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "name": obj.get("name"),
-                "email": obj.get("email"),
-                "webhook": obj.get("webhook"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "email" in obj:
+            _data["email"] = obj["email"]
+        if "webhook" in obj:
+            _data["webhook"] = obj["webhook"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -101,13 +101,12 @@ class FillbotMetadata(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "filledFields": [
-                    FilledField.from_dict(_item) for _item in obj["filledFields"]
-                ]
-                if obj.get("filledFields") is not None
+        _data: Dict[str, Any] = {}
+        if "filledFields" in obj:
+            _data["filledFields"] = (
+                [FilledField.from_dict(_item) for _item in obj["filledFields"]]
+                if obj["filledFields"] is not None
                 else None
-            }
-        )
+            )
+        _obj = cls.model_validate(_data)
         return _obj

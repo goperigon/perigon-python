@@ -103,16 +103,18 @@ class SocialInstagramPostSearchResult(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "status": obj.get("status"),
-                "numResults": obj.get("numResults"),
-                "results": [
-                    SocialInstagramPost.from_dict(_item) for _item in obj["results"]
-                ]
-                if obj.get("results") is not None
-                else None,
-                "nextOffset": obj.get("nextOffset"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "status" in obj:
+            _data["status"] = obj["status"]
+        if "numResults" in obj:
+            _data["numResults"] = obj["numResults"]
+        if "results" in obj:
+            _data["results"] = (
+                [SocialInstagramPost.from_dict(_item) for _item in obj["results"]]
+                if obj["results"] is not None
+                else None
+            )
+        if "nextOffset" in obj:
+            _data["nextOffset"] = obj["nextOffset"]
+        _obj = cls.model_validate(_data)
         return _obj

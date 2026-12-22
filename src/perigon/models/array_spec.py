@@ -109,15 +109,20 @@ class ArraySpec(SignalMonitoringPlanDataSchemaProperty):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "description": obj.get("description"),
-                "nullable": obj.get("nullable"),
-                "required": obj.get("required"),
-                "element": ArrayElementSpec.from_dict(obj["element"])
-                if obj.get("element") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        if "element" in obj:
+            _data["element"] = (
+                ArrayElementSpec.from_dict(obj["element"])
+                if obj["element"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

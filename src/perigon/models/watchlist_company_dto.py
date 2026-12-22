@@ -157,19 +157,28 @@ class WatchlistCompanyDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "description": obj.get("description"),
-                "id": obj.get("id"),
-                "domain": obj.get("domain"),
-                "aliases": obj.get("aliases"),
-                "query": obj.get("query"),
-                "instagramQuery": obj.get("instagramQuery"),
-                "linkedInQuery": obj.get("linkedInQuery"),
-                "redditQuery": obj.get("redditQuery"),
-                "tiktokQuery": obj.get("tiktokQuery"),
-                "xQuery": obj.get("xQuery"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "domain" in obj:
+            _data["domain"] = obj["domain"]
+        if "aliases" in obj:
+            _data["aliases"] = obj["aliases"]
+        if "query" in obj:
+            _data["query"] = obj["query"]
+        if "instagramQuery" in obj:
+            _data["instagramQuery"] = obj["instagramQuery"]
+        if "linkedInQuery" in obj:
+            _data["linkedInQuery"] = obj["linkedInQuery"]
+        if "redditQuery" in obj:
+            _data["redditQuery"] = obj["redditQuery"]
+        if "tiktokQuery" in obj:
+            _data["tiktokQuery"] = obj["tiktokQuery"]
+        if "xQuery" in obj:
+            _data["xQuery"] = obj["xQuery"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -151,19 +151,24 @@ class ArticleSearchParams(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "prompt": obj.get("prompt"),
-                "filter": ArticleSearchFilter.from_dict(obj["filter"])
-                if obj.get("filter") is not None
-                else None,
-                "pubDateFrom": obj.get("pubDateFrom"),
-                "pubDateTo": obj.get("pubDateTo"),
-                "showReprints": obj.get("showReprints")
-                if "showReprints" in obj
-                else True,
-                "size": obj.get("size") if "size" in obj else 10,
-                "page": obj.get("page") if "page" in obj else 0,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "prompt" in obj:
+            _data["prompt"] = obj["prompt"]
+        if "filter" in obj:
+            _data["filter"] = (
+                ArticleSearchFilter.from_dict(obj["filter"])
+                if obj["filter"] is not None
+                else None
+            )
+        if "pubDateFrom" in obj:
+            _data["pubDateFrom"] = obj["pubDateFrom"]
+        if "pubDateTo" in obj:
+            _data["pubDateTo"] = obj["pubDateTo"]
+        if "showReprints" in obj:
+            _data["showReprints"] = obj["showReprints"]
+        if "size" in obj:
+            _data["size"] = obj["size"]
+        if "page" in obj:
+            _data["page"] = obj["page"]
+        _obj = cls.model_validate(_data)
         return _obj

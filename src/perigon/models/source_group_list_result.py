@@ -93,12 +93,14 @@ class SourceGroupListResult(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "total": obj.get("total"),
-                "data": [SourceGroupDto.from_dict(_item) for _item in obj["data"]]
-                if obj.get("data") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "total" in obj:
+            _data["total"] = obj["total"]
+        if "data" in obj:
+            _data["data"] = (
+                [SourceGroupDto.from_dict(_item) for _item in obj["data"]]
+                if obj["data"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

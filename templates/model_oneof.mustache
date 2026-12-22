@@ -81,6 +81,42 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}BaseModel{{/parent}}
         if data is None:
             return {"actual_instance": None}
         {{/isNullable}}
+        {{#useOneOfDiscriminatorLookup}}
+        {{#discriminator}}
+        _variants = ({{#oneOf}}{{{.}}}, {{/oneOf}})
+        if isinstance(data, dict):
+            if "actual_instance" in data:
+                actual = data["actual_instance"]
+                if (
+                    isinstance(actual, BaseModel)
+                    and type(actual) is not BaseModel
+                    and not isinstance(actual, _variants)
+                    and any(
+                        issubclass(_variant, type(actual)) for _variant in _variants
+                    )
+                ):
+                    return {
+                        "actual_instance": cls.from_dict(
+                            actual.model_dump(by_alias=True, exclude_unset=True)
+                        ).actual_instance
+                    }
+                return data
+            return {"actual_instance": cls.from_dict(data).actual_instance}
+        if isinstance(data, BaseModel):
+            if (
+                type(data) is not BaseModel
+                and not isinstance(data, _variants)
+                and any(issubclass(_variant, type(data)) for _variant in _variants)
+            ):
+                return {
+                    "actual_instance": cls.from_dict(
+                        data.model_dump(by_alias=True, exclude_unset=True)
+                    ).actual_instance
+                }
+            return {"actual_instance": data}
+        return data
+        {{/discriminator}}
+        {{^discriminator}}
         if isinstance(data, dict):
             if "actual_instance" in data:
                 return data
@@ -88,6 +124,17 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}BaseModel{{/parent}}
         if isinstance(data, BaseModel):
             return {"actual_instance": data}
         return data
+        {{/discriminator}}
+        {{/useOneOfDiscriminatorLookup}}
+        {{^useOneOfDiscriminatorLookup}}
+        if isinstance(data, dict):
+            if "actual_instance" in data:
+                return data
+            return {"actual_instance": cls.from_dict(data).actual_instance}
+        if isinstance(data, BaseModel):
+            return {"actual_instance": data}
+        return data
+        {{/useOneOfDiscriminatorLookup}}
 
     @model_serializer(mode="plain")
     def _serialize_oneof_model(self, info: SerializationInfo) -> Any:

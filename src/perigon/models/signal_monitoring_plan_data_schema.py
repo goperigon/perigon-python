@@ -124,16 +124,19 @@ class SignalMonitoringPlanDataSchema(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "allowExtra": obj.get("allowExtra"),
-                "schema": dict(
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "allowExtra" in obj:
+            _data["allowExtra"] = obj["allowExtra"]
+        if "schema" in obj:
+            _data["schema"] = (
+                dict(
                     (_k, SignalMonitoringPlanDataSchemaSchemaValue.from_dict(_v))
                     for _k, _v in obj["schema"].items()
                 )
-                if obj.get("schema") is not None
-                else None,
-            }
-        )
+                if obj["schema"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

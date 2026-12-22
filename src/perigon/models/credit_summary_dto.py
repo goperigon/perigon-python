@@ -221,21 +221,32 @@ class CreditSummaryDto(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "remaining": obj.get("remaining"),
-                "allowance": obj.get("allowance"),
-                "allowanceUsed": obj.get("allowanceUsed"),
-                "grantBalance": obj.get("grantBalance"),
-                "grantTotal": obj.get("grantTotal"),
-                "periodUsed": obj.get("periodUsed"),
-                "periodStart": obj.get("periodStart"),
-                "resetAt": obj.get("resetAt"),
-                "exhausted": obj.get("exhausted"),
-                "activeMonitors": obj.get("activeMonitors"),
-                "dailyMonitorBurn": obj.get("dailyMonitorBurn"),
-                "projectedRunOutAt": obj.get("projectedRunOutAt"),
-                "rates": obj.get("rates"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "remaining" in obj:
+            _data["remaining"] = obj["remaining"]
+        if "allowance" in obj:
+            _data["allowance"] = obj["allowance"]
+        if "allowanceUsed" in obj:
+            _data["allowanceUsed"] = obj["allowanceUsed"]
+        if "grantBalance" in obj:
+            _data["grantBalance"] = obj["grantBalance"]
+        if "grantTotal" in obj:
+            _data["grantTotal"] = obj["grantTotal"]
+        if "periodUsed" in obj:
+            _data["periodUsed"] = obj["periodUsed"]
+        if "periodStart" in obj:
+            _data["periodStart"] = obj["periodStart"]
+        if "resetAt" in obj:
+            _data["resetAt"] = obj["resetAt"]
+        if "exhausted" in obj:
+            _data["exhausted"] = obj["exhausted"]
+        if "activeMonitors" in obj:
+            _data["activeMonitors"] = obj["activeMonitors"]
+        if "dailyMonitorBurn" in obj:
+            _data["dailyMonitorBurn"] = obj["dailyMonitorBurn"]
+        if "projectedRunOutAt" in obj:
+            _data["projectedRunOutAt"] = obj["projectedRunOutAt"]
+        if "rates" in obj:
+            _data["rates"] = obj["rates"]
+        _obj = cls.model_validate(_data)
         return _obj

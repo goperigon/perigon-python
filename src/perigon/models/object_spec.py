@@ -124,18 +124,24 @@ class ObjectSpec(SignalMonitoringPlanDataSchemaProperty):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "type": obj.get("type"),
-                "description": obj.get("description"),
-                "nullable": obj.get("nullable"),
-                "required": obj.get("required"),
-                "allowExtra": obj.get("allowExtra"),
-                "shape": dict(
+        _data: Dict[str, Any] = {}
+        if "type" in obj:
+            _data["type"] = obj["type"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "nullable" in obj:
+            _data["nullable"] = obj["nullable"]
+        if "required" in obj:
+            _data["required"] = obj["required"]
+        if "allowExtra" in obj:
+            _data["allowExtra"] = obj["allowExtra"]
+        if "shape" in obj:
+            _data["shape"] = (
+                dict(
                     (_k, PrimitiveSpec.from_dict(_v)) for _k, _v in obj["shape"].items()
                 )
-                if obj.get("shape") is not None
-                else None,
-            }
-        )
+                if obj["shape"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

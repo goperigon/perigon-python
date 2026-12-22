@@ -95,5 +95,10 @@ class Coordinate(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"lat": obj.get("lat"), "lon": obj.get("lon")})
+        _data: Dict[str, Any] = {}
+        if "lat" in obj:
+            _data["lat"] = obj["lat"]
+        if "lon" in obj:
+            _data["lon"] = obj["lon"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -257,28 +257,44 @@ class WikipediaSearchFilter(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "pageId": obj.get("pageId"),
-                "sectionId": obj.get("sectionId"),
-                "wikiPageId": obj.get("wikiPageId"),
-                "wikiRevisionId": obj.get("wikiRevisionId"),
-                "wikiCode": obj.get("wikiCode"),
-                "wikiNamespace": obj.get("wikiNamespace"),
-                "wikidataId": obj.get("wikidataId"),
-                "wikidataInstanceOfId": obj.get("wikidataInstanceOfId"),
-                "wikidataInstanceOfLabel": obj.get("wikidataInstanceOfLabel"),
-                "AND": [WikipediaSearchFilter.from_dict(_item) for _item in obj["AND"]]
-                if obj.get("AND") is not None
-                else None,
-                "OR": [WikipediaSearchFilter.from_dict(_item) for _item in obj["OR"]]
-                if obj.get("OR") is not None
-                else None,
-                "NOT": [WikipediaSearchFilter.from_dict(_item) for _item in obj["NOT"]]
-                if obj.get("NOT") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "pageId" in obj:
+            _data["pageId"] = obj["pageId"]
+        if "sectionId" in obj:
+            _data["sectionId"] = obj["sectionId"]
+        if "wikiPageId" in obj:
+            _data["wikiPageId"] = obj["wikiPageId"]
+        if "wikiRevisionId" in obj:
+            _data["wikiRevisionId"] = obj["wikiRevisionId"]
+        if "wikiCode" in obj:
+            _data["wikiCode"] = obj["wikiCode"]
+        if "wikiNamespace" in obj:
+            _data["wikiNamespace"] = obj["wikiNamespace"]
+        if "wikidataId" in obj:
+            _data["wikidataId"] = obj["wikidataId"]
+        if "wikidataInstanceOfId" in obj:
+            _data["wikidataInstanceOfId"] = obj["wikidataInstanceOfId"]
+        if "wikidataInstanceOfLabel" in obj:
+            _data["wikidataInstanceOfLabel"] = obj["wikidataInstanceOfLabel"]
+        if "AND" in obj:
+            _data["AND"] = (
+                [WikipediaSearchFilter.from_dict(_item) for _item in obj["AND"]]
+                if obj["AND"] is not None
+                else None
+            )
+        if "OR" in obj:
+            _data["OR"] = (
+                [WikipediaSearchFilter.from_dict(_item) for _item in obj["OR"]]
+                if obj["OR"] is not None
+                else None
+            )
+        if "NOT" in obj:
+            _data["NOT"] = (
+                [WikipediaSearchFilter.from_dict(_item) for _item in obj["NOT"]]
+                if obj["NOT"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj
 
 

@@ -170,18 +170,26 @@ class WikipediaSearchParams(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "prompt": obj.get("prompt"),
-                "filter": WikipediaSearchFilter.from_dict(obj["filter"])
-                if obj.get("filter") is not None
-                else None,
-                "wikiRevisionFrom": obj.get("wikiRevisionFrom"),
-                "wikiRevisionTo": obj.get("wikiRevisionTo"),
-                "pageviewsFrom": obj.get("pageviewsFrom"),
-                "pageviewsTo": obj.get("pageviewsTo"),
-                "size": obj.get("size") if "size" in obj else 10,
-                "page": obj.get("page") if "page" in obj else 0,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "prompt" in obj:
+            _data["prompt"] = obj["prompt"]
+        if "filter" in obj:
+            _data["filter"] = (
+                WikipediaSearchFilter.from_dict(obj["filter"])
+                if obj["filter"] is not None
+                else None
+            )
+        if "wikiRevisionFrom" in obj:
+            _data["wikiRevisionFrom"] = obj["wikiRevisionFrom"]
+        if "wikiRevisionTo" in obj:
+            _data["wikiRevisionTo"] = obj["wikiRevisionTo"]
+        if "pageviewsFrom" in obj:
+            _data["pageviewsFrom"] = obj["pageviewsFrom"]
+        if "pageviewsTo" in obj:
+            _data["pageviewsTo"] = obj["pageviewsTo"]
+        if "size" in obj:
+            _data["size"] = obj["size"]
+        if "page" in obj:
+            _data["page"] = obj["page"]
+        _obj = cls.model_validate(_data)
         return _obj

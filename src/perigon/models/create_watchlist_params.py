@@ -138,20 +138,26 @@ class CreateWatchlistParams(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "name": obj.get("name"),
-                "displayName": obj.get("displayName"),
-                "description": obj.get("description"),
-                "people": [WatchlistPerson.from_dict(_item) for _item in obj["people"]]
-                if obj.get("people") is not None
-                else None,
-                "companies": [
-                    WatchlistCompany.from_dict(_item) for _item in obj["companies"]
-                ]
-                if obj.get("companies") is not None
-                else None,
-                "visible": obj.get("visible") if "visible" in obj else True,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "displayName" in obj:
+            _data["displayName"] = obj["displayName"]
+        if "description" in obj:
+            _data["description"] = obj["description"]
+        if "people" in obj:
+            _data["people"] = (
+                [WatchlistPerson.from_dict(_item) for _item in obj["people"]]
+                if obj["people"] is not None
+                else None
+            )
+        if "companies" in obj:
+            _data["companies"] = (
+                [WatchlistCompany.from_dict(_item) for _item in obj["companies"]]
+                if obj["companies"] is not None
+                else None
+            )
+        if "visible" in obj:
+            _data["visible"] = obj["visible"]
+        _obj = cls.model_validate(_data)
         return _obj

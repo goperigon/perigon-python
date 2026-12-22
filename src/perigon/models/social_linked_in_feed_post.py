@@ -245,38 +245,61 @@ class SocialLinkedInFeedPost(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "activityType": obj.get("activityType"),
-                "urn": obj.get("urn"),
-                "url": obj.get("url"),
-                "shareUrl": obj.get("shareUrl"),
-                "text": obj.get("text"),
-                "createdAt": obj.get("createdAt"),
-                "isRepost": obj.get("isRepost"),
-                "likes": obj.get("likes"),
-                "comments": obj.get("comments"),
-                "shares": obj.get("shares"),
-                "reactions": [
+        _data: Dict[str, Any] = {}
+        if "activityType" in obj:
+            _data["activityType"] = obj["activityType"]
+        if "urn" in obj:
+            _data["urn"] = obj["urn"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "shareUrl" in obj:
+            _data["shareUrl"] = obj["shareUrl"]
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "isRepost" in obj:
+            _data["isRepost"] = obj["isRepost"]
+        if "likes" in obj:
+            _data["likes"] = obj["likes"]
+        if "comments" in obj:
+            _data["comments"] = obj["comments"]
+        if "shares" in obj:
+            _data["shares"] = obj["shares"]
+        if "reactions" in obj:
+            _data["reactions"] = (
+                [
                     SocialLinkedInFeedPostReaction.from_dict(_item)
                     for _item in obj["reactions"]
                 ]
-                if obj.get("reactions") is not None
-                else None,
-                "attachmentTypes": obj.get("attachmentTypes"),
-                "author": SocialLinkedInFeedPostAuthor.from_dict(obj["author"])
-                if obj.get("author") is not None
-                else None,
-                "sharedPost": SocialLinkedInFeedPost.from_dict(obj["sharedPost"])
-                if obj.get("sharedPost") is not None
-                else None,
-                "originalPostUrl": obj.get("originalPostUrl"),
-                "comment": SocialLinkedInFeedPostComment.from_dict(obj["comment"])
-                if obj.get("comment") is not None
-                else None,
-                "reactionText": obj.get("reactionText"),
-            }
-        )
+                if obj["reactions"] is not None
+                else None
+            )
+        if "attachmentTypes" in obj:
+            _data["attachmentTypes"] = obj["attachmentTypes"]
+        if "author" in obj:
+            _data["author"] = (
+                SocialLinkedInFeedPostAuthor.from_dict(obj["author"])
+                if obj["author"] is not None
+                else None
+            )
+        if "sharedPost" in obj:
+            _data["sharedPost"] = (
+                SocialLinkedInFeedPost.from_dict(obj["sharedPost"])
+                if obj["sharedPost"] is not None
+                else None
+            )
+        if "originalPostUrl" in obj:
+            _data["originalPostUrl"] = obj["originalPostUrl"]
+        if "comment" in obj:
+            _data["comment"] = (
+                SocialLinkedInFeedPostComment.from_dict(obj["comment"])
+                if obj["comment"] is not None
+                else None
+            )
+        if "reactionText" in obj:
+            _data["reactionText"] = obj["reactionText"]
+        _obj = cls.model_validate(_data)
         return _obj
 
 

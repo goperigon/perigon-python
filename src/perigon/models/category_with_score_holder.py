@@ -95,5 +95,10 @@ class CategoryWithScoreHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"name": obj.get("name"), "score": obj.get("score")})
+        _data: Dict[str, Any] = {}
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "score" in obj:
+            _data["score"] = obj["score"]
+        _obj = cls.model_validate(_data)
         return _obj

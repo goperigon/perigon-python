@@ -186,25 +186,40 @@ class SocialLinkedInPost(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "urn": obj.get("urn"),
-                "url": obj.get("url"),
-                "text": obj.get("text"),
-                "postedAt": obj.get("postedAt"),
-                "reposted": obj.get("reposted"),
-                "author": SocialLinkedInPostAuthor.from_dict(obj["author"])
-                if obj.get("author") is not None
-                else None,
-                "reactions": obj.get("reactions"),
-                "likes": obj.get("likes"),
-                "empathy": obj.get("empathy"),
-                "appreciation": obj.get("appreciation"),
-                "praise": obj.get("praise"),
-                "interest": obj.get("interest"),
-                "funny": obj.get("funny"),
-                "maybe": obj.get("maybe"),
-                "comments": obj.get("comments"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "urn" in obj:
+            _data["urn"] = obj["urn"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        if "postedAt" in obj:
+            _data["postedAt"] = obj["postedAt"]
+        if "reposted" in obj:
+            _data["reposted"] = obj["reposted"]
+        if "author" in obj:
+            _data["author"] = (
+                SocialLinkedInPostAuthor.from_dict(obj["author"])
+                if obj["author"] is not None
+                else None
+            )
+        if "reactions" in obj:
+            _data["reactions"] = obj["reactions"]
+        if "likes" in obj:
+            _data["likes"] = obj["likes"]
+        if "empathy" in obj:
+            _data["empathy"] = obj["empathy"]
+        if "appreciation" in obj:
+            _data["appreciation"] = obj["appreciation"]
+        if "praise" in obj:
+            _data["praise"] = obj["praise"]
+        if "interest" in obj:
+            _data["interest"] = obj["interest"]
+        if "funny" in obj:
+            _data["funny"] = obj["funny"]
+        if "maybe" in obj:
+            _data["maybe"] = obj["maybe"]
+        if "comments" in obj:
+            _data["comments"] = obj["comments"]
+        _obj = cls.model_validate(_data)
         return _obj

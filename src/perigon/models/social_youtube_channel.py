@@ -100,12 +100,14 @@ class SocialYoutubeChannel(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "name": obj.get("name"),
-                "handle": obj.get("handle"),
-                "url": obj.get("url"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "handle" in obj:
+            _data["handle"] = obj["handle"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        _obj = cls.model_validate(_data)
         return _obj

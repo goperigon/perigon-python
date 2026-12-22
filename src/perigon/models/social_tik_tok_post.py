@@ -266,32 +266,54 @@ class SocialTikTokPost(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "platformId": obj.get("platformId"),
-                "url": obj.get("url"),
-                "platformType": obj.get("platformType"),
-                "profileHandle": obj.get("profileHandle"),
-                "profileDisplayName": obj.get("profileDisplayName"),
-                "profileVerified": obj.get("profileVerified"),
-                "profileFollowersCount": obj.get("profileFollowersCount"),
-                "caption": obj.get("caption"),
-                "hashtags": obj.get("hashtags"),
-                "transcript": obj.get("transcript"),
-                "transcriptLanguages": obj.get("transcriptLanguages"),
-                "mixedLanguage": obj.get("mixedLanguage"),
-                "onScreenText": obj.get("onScreenText"),
-                "matchedFields": obj.get("matchedFields"),
-                "matchedSnippets": obj.get("matchedSnippets"),
-                "audioTitle": obj.get("audioTitle"),
-                "audioAuthor": obj.get("audioAuthor"),
-                "viewsCount": obj.get("viewsCount"),
-                "likesCount": obj.get("likesCount"),
-                "commentsCount": obj.get("commentsCount"),
-                "sharesCount": obj.get("sharesCount"),
-                "publishedAt": obj.get("publishedAt"),
-                "thumbnailUrl": obj.get("thumbnailUrl"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "platformId" in obj:
+            _data["platformId"] = obj["platformId"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "platformType" in obj:
+            _data["platformType"] = obj["platformType"]
+        if "profileHandle" in obj:
+            _data["profileHandle"] = obj["profileHandle"]
+        if "profileDisplayName" in obj:
+            _data["profileDisplayName"] = obj["profileDisplayName"]
+        if "profileVerified" in obj:
+            _data["profileVerified"] = obj["profileVerified"]
+        if "profileFollowersCount" in obj:
+            _data["profileFollowersCount"] = obj["profileFollowersCount"]
+        if "caption" in obj:
+            _data["caption"] = obj["caption"]
+        if "hashtags" in obj:
+            _data["hashtags"] = obj["hashtags"]
+        if "transcript" in obj:
+            _data["transcript"] = obj["transcript"]
+        if "transcriptLanguages" in obj:
+            _data["transcriptLanguages"] = obj["transcriptLanguages"]
+        if "mixedLanguage" in obj:
+            _data["mixedLanguage"] = obj["mixedLanguage"]
+        if "onScreenText" in obj:
+            _data["onScreenText"] = obj["onScreenText"]
+        if "matchedFields" in obj:
+            _data["matchedFields"] = obj["matchedFields"]
+        if "matchedSnippets" in obj:
+            _data["matchedSnippets"] = obj["matchedSnippets"]
+        if "audioTitle" in obj:
+            _data["audioTitle"] = obj["audioTitle"]
+        if "audioAuthor" in obj:
+            _data["audioAuthor"] = obj["audioAuthor"]
+        if "viewsCount" in obj:
+            _data["viewsCount"] = obj["viewsCount"]
+        if "likesCount" in obj:
+            _data["likesCount"] = obj["likesCount"]
+        if "commentsCount" in obj:
+            _data["commentsCount"] = obj["commentsCount"]
+        if "sharesCount" in obj:
+            _data["sharesCount"] = obj["sharesCount"]
+        if "publishedAt" in obj:
+            _data["publishedAt"] = obj["publishedAt"]
+        if "thumbnailUrl" in obj:
+            _data["thumbnailUrl"] = obj["thumbnailUrl"]
+        _obj = cls.model_validate(_data)
         return _obj

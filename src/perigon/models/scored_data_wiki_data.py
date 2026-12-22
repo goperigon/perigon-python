@@ -96,12 +96,12 @@ class ScoredDataWikiData(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "score": obj.get("score"),
-                "data": WikiData.from_dict(obj["data"])
-                if obj.get("data") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "score" in obj:
+            _data["score"] = obj["score"]
+        if "data" in obj:
+            _data["data"] = (
+                WikiData.from_dict(obj["data"]) if obj["data"] is not None else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

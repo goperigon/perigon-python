@@ -177,18 +177,26 @@ class SignalLinkedInQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "keyword": obj.get("keyword"),
-                "contentType": obj.get("contentType"),
-                "authorTitle": obj.get("authorTitle"),
-                "mentionsOrganization": obj.get("mentionsOrganization"),
-                "fromMember": obj.get("fromMember"),
-                "fromCompany": obj.get("fromCompany"),
-                "mentionsMember": obj.get("mentionsMember"),
-                "authorCompany": obj.get("authorCompany"),
-                "authorIndustry": obj.get("authorIndustry"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "keyword" in obj:
+            _data["keyword"] = obj["keyword"]
+        if "contentType" in obj:
+            _data["contentType"] = obj["contentType"]
+        if "authorTitle" in obj:
+            _data["authorTitle"] = obj["authorTitle"]
+        if "mentionsOrganization" in obj:
+            _data["mentionsOrganization"] = obj["mentionsOrganization"]
+        if "fromMember" in obj:
+            _data["fromMember"] = obj["fromMember"]
+        if "fromCompany" in obj:
+            _data["fromCompany"] = obj["fromCompany"]
+        if "mentionsMember" in obj:
+            _data["mentionsMember"] = obj["mentionsMember"]
+        if "authorCompany" in obj:
+            _data["authorCompany"] = obj["authorCompany"]
+        if "authorIndustry" in obj:
+            _data["authorIndustry"] = obj["authorIndustry"]
+        _obj = cls.model_validate(_data)
         return _obj

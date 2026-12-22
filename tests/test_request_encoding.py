@@ -111,13 +111,51 @@ def test_update_monitor_sends_only_partial_fields() -> None:
         return_value=httpx.Response(200, json=sample_json(MonitorResult))
     )
 
+    from_dict_body = SignalApiUpdateBody.from_dict({"name": "Renamed"})
+    assert from_dict_body is not None
+    from_json_body = SignalApiUpdateBody.from_json(
+        '{"name": "Renamed", "prompt": null}'
+    )
+    assert from_json_body is not None
+
     with V1Api(api_key="test-key") as api:
         api.update_monitor_api(
             uuid=monitor_id,
             signal_api_update_body=SignalApiUpdateBody(name="Renamed"),
         )
+        assert json.loads(route.calls.last.request.content) == {"name": "Renamed"}
 
-    assert json.loads(route.calls.last.request.content) == {"name": "Renamed"}
+        api.update_monitor_api(
+            uuid=monitor_id,
+            signal_api_update_body=from_dict_body,
+        )
+        assert json.loads(route.calls.last.request.content) == {"name": "Renamed"}
+
+        api.update_monitor_api(
+            uuid=monitor_id,
+            signal_api_update_body=from_json_body,
+        )
+        assert json.loads(route.calls.last.request.content) == {
+            "name": "Renamed",
+            "prompt": None,
+        }
+
+
+def test_get_story_counts_preserves_positional_split_by() -> None:
+    stories_route = respx.get("https://api.perigon.io/v1/stories/stats").mock(
+        return_value=httpx.Response(200, json=sample_json(StatResult))
+    )
+
+    with V1Api(api_key="test-key") as api:
+        api.get_story_counts("day", q="solar")
+        params = stories_route.calls.last.request.url.params
+        assert params["splitBy"] == "day"
+        assert params["q"] == "solar"
+
+        api.get_story_counts("day")
+        params = stories_route.calls.last.request.url.params
+        assert params["splitBy"] == "day"
+        assert "q" not in params
 
 
 def test_defaulted_query_params_can_be_omitted() -> None:

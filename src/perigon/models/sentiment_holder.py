@@ -103,11 +103,12 @@ class SentimentHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "positive": obj.get("positive"),
-                "negative": obj.get("negative"),
-                "neutral": obj.get("neutral"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "positive" in obj:
+            _data["positive"] = obj["positive"]
+        if "negative" in obj:
+            _data["negative"] = obj["negative"]
+        if "neutral" in obj:
+            _data["neutral"] = obj["neutral"]
+        _obj = cls.model_validate(_data)
         return _obj

@@ -161,13 +161,16 @@ class ScheduleInterval(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "hour": obj.get("hour"),
-                "minute": obj.get("minute"),
-                "days": obj.get("days"),
-                "daysOfMonth": obj.get("daysOfMonth"),
-                "scheduleType": obj.get("scheduleType"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "hour" in obj:
+            _data["hour"] = obj["hour"]
+        if "minute" in obj:
+            _data["minute"] = obj["minute"]
+        if "days" in obj:
+            _data["days"] = obj["days"]
+        if "daysOfMonth" in obj:
+            _data["daysOfMonth"] = obj["daysOfMonth"]
+        if "scheduleType" in obj:
+            _data["scheduleType"] = obj["scheduleType"]
+        _obj = cls.model_validate(_data)
         return _obj

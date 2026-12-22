@@ -193,21 +193,32 @@ class StoryHistoryRecord(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "clusterId": obj.get("clusterId"),
-                "createdAt": obj.get("createdAt"),
-                "name": obj.get("name"),
-                "triggeredAt": obj.get("triggeredAt"),
-                "summary": obj.get("summary"),
-                "shortSummary": obj.get("shortSummary"),
-                "changelog": obj.get("changelog"),
-                "keyPoints": [KeyPoint.from_dict(_item) for _item in obj["keyPoints"]]
-                if obj.get("keyPoints") is not None
-                else None,
-                "questions": [Question.from_dict(_item) for _item in obj["questions"]]
-                if obj.get("questions") is not None
-                else None,
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "clusterId" in obj:
+            _data["clusterId"] = obj["clusterId"]
+        if "createdAt" in obj:
+            _data["createdAt"] = obj["createdAt"]
+        if "name" in obj:
+            _data["name"] = obj["name"]
+        if "triggeredAt" in obj:
+            _data["triggeredAt"] = obj["triggeredAt"]
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "shortSummary" in obj:
+            _data["shortSummary"] = obj["shortSummary"]
+        if "changelog" in obj:
+            _data["changelog"] = obj["changelog"]
+        if "keyPoints" in obj:
+            _data["keyPoints"] = (
+                [KeyPoint.from_dict(_item) for _item in obj["keyPoints"]]
+                if obj["keyPoints"] is not None
+                else None
+            )
+        if "questions" in obj:
+            _data["questions"] = (
+                [Question.from_dict(_item) for _item in obj["questions"]]
+                if obj["questions"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

@@ -204,30 +204,47 @@ class SocialPodcastEpisode(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "id": obj.get("id"),
-                "title": obj.get("title"),
-                "url": obj.get("url"),
-                "audioUrl": obj.get("audioUrl"),
-                "imageUrl": obj.get("imageUrl"),
-                "postedAt": obj.get("postedAt"),
-                "durationSec": obj.get("durationSec"),
-                "podcast": SocialPodcast.from_dict(obj["podcast"])
-                if obj.get("podcast") is not None
-                else None,
-                "appleUrl": obj.get("appleUrl"),
-                "spotifyUrl": obj.get("spotifyUrl"),
-                "youtubeUrl": obj.get("youtubeUrl"),
-                "summary": obj.get("summary"),
-                "hosts": obj.get("hosts"),
-                "guests": obj.get("guests"),
-                "highlights": [
+        _data: Dict[str, Any] = {}
+        if "id" in obj:
+            _data["id"] = obj["id"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "audioUrl" in obj:
+            _data["audioUrl"] = obj["audioUrl"]
+        if "imageUrl" in obj:
+            _data["imageUrl"] = obj["imageUrl"]
+        if "postedAt" in obj:
+            _data["postedAt"] = obj["postedAt"]
+        if "durationSec" in obj:
+            _data["durationSec"] = obj["durationSec"]
+        if "podcast" in obj:
+            _data["podcast"] = (
+                SocialPodcast.from_dict(obj["podcast"])
+                if obj["podcast"] is not None
+                else None
+            )
+        if "appleUrl" in obj:
+            _data["appleUrl"] = obj["appleUrl"]
+        if "spotifyUrl" in obj:
+            _data["spotifyUrl"] = obj["spotifyUrl"]
+        if "youtubeUrl" in obj:
+            _data["youtubeUrl"] = obj["youtubeUrl"]
+        if "summary" in obj:
+            _data["summary"] = obj["summary"]
+        if "hosts" in obj:
+            _data["hosts"] = obj["hosts"]
+        if "guests" in obj:
+            _data["guests"] = obj["guests"]
+        if "highlights" in obj:
+            _data["highlights"] = (
+                [
                     SocialPodcastEpisodeHighlight.from_dict(_item)
                     for _item in obj["highlights"]
                 ]
-                if obj.get("highlights") is not None
-                else None,
-            }
-        )
+                if obj["highlights"] is not None
+                else None
+            )
+        _obj = cls.model_validate(_data)
         return _obj

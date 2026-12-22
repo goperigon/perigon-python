@@ -85,5 +85,10 @@ class SocialPodcastEpisodeHighlight(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"field": obj.get("field"), "text": obj.get("text")})
+        _data: Dict[str, Any] = {}
+        if "field" in obj:
+            _data["field"] = obj["field"]
+        if "text" in obj:
+            _data["text"] = obj["text"]
+        _obj = cls.model_validate(_data)
         return _obj

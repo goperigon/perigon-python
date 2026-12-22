@@ -645,6 +645,7 @@ class V1Api:
     # ----------------- get_story_counts (sync) ----------------- #
     def get_story_counts(
         self,
+        split_by: Optional[str] = None,
         q: Optional[str] = None,
         name: Optional[str] = None,
         cluster_id: Optional[List[str]] = None,
@@ -684,13 +685,14 @@ class V1Api:
         negative_sentiment_from: Optional[float] = None,
         negative_sentiment_to: Optional[float] = None,
         show_duplicates: Optional[bool] = None,
-        split_by: Optional[str] = None,
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
         Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
+            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -730,8 +732,6 @@ class V1Api:
             negative_sentiment_from (Optional[float]): Filter stories with an aggregate negative sentiment score greater than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             negative_sentiment_to (Optional[float]): Filter stories with an aggregate negative sentiment score less than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             show_duplicates (Optional[bool]): Boolean. Stories are deduplicated by default. If a story is deduplicated, all future articles are merged into the original story. duplicateOf field contains the original cluster Id. When showDuplicates=true, all stories are shown.
-            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             time_zone (Optional[str]): IANA time zone used to align interval buckets (e.g. America/Chicago). Defaults to UTC. Applies to intervalArticleCounts.
 
         Returns:
@@ -742,6 +742,8 @@ class V1Api:
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
+        if split_by is not None:
+            params["splitBy"] = split_by
         if q is not None:
             params["q"] = q
         if name is not None:
@@ -820,8 +822,6 @@ class V1Api:
             params["negativeSentimentTo"] = negative_sentiment_to
         if show_duplicates is not None:
             params["showDuplicates"] = show_duplicates
-        if split_by is not None:
-            params["splitBy"] = split_by
         if time_zone is not None:
             params["timeZone"] = time_zone
         params = _normalise_query(params)
@@ -4078,6 +4078,7 @@ class AsyncV1Api:
     # ----------------- get_story_counts (async) ----------------- #
     async def get_story_counts(
         self,
+        split_by: Optional[str] = None,
         q: Optional[str] = None,
         name: Optional[str] = None,
         cluster_id: Optional[List[str]] = None,
@@ -4117,13 +4118,14 @@ class AsyncV1Api:
         negative_sentiment_from: Optional[float] = None,
         negative_sentiment_to: Optional[float] = None,
         show_duplicates: Optional[bool] = None,
-        split_by: Optional[str] = None,
         time_zone: Optional[str] = None,
     ) -> StatResult:
         """
         Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
 
         Args:
+            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
+                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             q (Optional[str]): String. Primary search query for filtering stories based on their name, summary, and key points. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
             name (Optional[str]): String. Search specifically within story names. Supports Boolean operators, exact phrases with quotes, and wildcards for matching name variations.
             cluster_id (Optional[List[str]]): String Array. Filter to specific stories using their unique identifiers. Each clusterId represents a distinct story that groups related articles. Multiple values create an OR filter.
@@ -4163,8 +4165,6 @@ class AsyncV1Api:
             negative_sentiment_from (Optional[float]): Filter stories with an aggregate negative sentiment score greater than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             negative_sentiment_to (Optional[float]): Filter stories with an aggregate negative sentiment score less than or equal to the specified value. Scores range from 0 to 1, with higher values indicating stronger negative tone.
             show_duplicates (Optional[bool]): Boolean. Stories are deduplicated by default. If a story is deduplicated, all future articles are merged into the original story. duplicateOf field contains the original cluster Id. When showDuplicates=true, all stories are shown.
-            split_by (Optional[str]): Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
-                Allowed values: &#39;hour&#39;, &#39;day&#39;, &#39;week&#39;, &#39;month&#39;, &#39;none&#39;
             time_zone (Optional[str]): IANA time zone used to align interval buckets (e.g. America/Chicago). Defaults to UTC. Applies to intervalArticleCounts.
 
         Returns:
@@ -4174,6 +4174,8 @@ class AsyncV1Api:
         path = PATH_GET_STORY_COUNTS
 
         params: Dict[str, Any] = {}
+        if split_by is not None:
+            params["splitBy"] = split_by
         if q is not None:
             params["q"] = q
         if name is not None:
@@ -4252,8 +4254,6 @@ class AsyncV1Api:
             params["negativeSentimentTo"] = negative_sentiment_to
         if show_duplicates is not None:
             params["showDuplicates"] = show_duplicates
-        if split_by is not None:
-            params["splitBy"] = split_by
         if time_zone is not None:
             params["timeZone"] = time_zone
         params = _normalise_query(params)

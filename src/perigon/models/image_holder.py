@@ -85,5 +85,8 @@ class ImageHolder(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate({"url": obj.get("url")})
+        _data: Dict[str, Any] = {}
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        _obj = cls.model_validate(_data)
         return _obj

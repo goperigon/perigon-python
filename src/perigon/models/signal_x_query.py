@@ -103,11 +103,12 @@ class SignalXQuery(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "version": obj.get("version"),
-                "query": obj.get("query"),
-                "searchType": obj.get("searchType"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "version" in obj:
+            _data["version"] = obj["version"]
+        if "query" in obj:
+            _data["query"] = obj["query"]
+        if "searchType" in obj:
+            _data["searchType"] = obj["searchType"]
+        _obj = cls.model_validate(_data)
         return _obj

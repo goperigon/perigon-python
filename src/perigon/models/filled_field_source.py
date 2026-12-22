@@ -111,12 +111,14 @@ class FilledFieldSource(BaseModel):
         if not isinstance(obj, dict):
             return cls.model_validate(obj)
 
-        _obj = cls.model_validate(
-            {
-                "articleId": obj.get("articleId"),
-                "url": obj.get("url"),
-                "title": obj.get("title"),
-                "xPostId": obj.get("xPostId"),
-            }
-        )
+        _data: Dict[str, Any] = {}
+        if "articleId" in obj:
+            _data["articleId"] = obj["articleId"]
+        if "url" in obj:
+            _data["url"] = obj["url"]
+        if "title" in obj:
+            _data["title"] = obj["title"]
+        if "xPostId" in obj:
+            _data["xPostId"] = obj["xPostId"]
+        _obj = cls.model_validate(_data)
         return _obj
