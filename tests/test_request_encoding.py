@@ -12,6 +12,7 @@ from perigon.models import (
     MonitorResult,
     QuerySearchResult,
     SignalApiUpdateBody,
+    SignalEventDto,
     SocialInstagramPostSearchResult,
     SocialXPostSearchResult,
     StatResult,
@@ -44,7 +45,7 @@ def test_search_articles_encodes_query_and_auth() -> None:
     assert request.url.params["q"] == "technology"
     assert request.url.params["size"] == "5"
     assert request.url.params.get_list("source") == ["nytimes.com", "wsj.com"]
-    assert request.url.params["from"] == "2024-06-01T10:00:00"
+    assert request.url.params["from"] == "2024-06-01T10:00:00Z"
     assert request.url.params["paywall"] == "true"
     assert "title" not in request.url.params
     assert isinstance(result, QuerySearchResult)
@@ -149,3 +150,35 @@ def test_defaulted_query_params_can_be_omitted() -> None:
     stories_params = stories_route.calls.last.request.url.params
     assert stories_params["q"] == "ai"
     assert "splitBy" not in stories_params
+
+
+def test_path_parameters_are_url_escaped() -> None:
+    route = respx.get("https://api.perigon.io/v1/journalists/a%2Fb%3Fc%23d").mock(
+        return_value=httpx.Response(200, json=sample_json(Journalist))
+    )
+
+    with V1Api(api_key="test-key") as api:
+        api.get_journalist_by_id(id="a/b?c#d")
+
+    assert route.calls.last.request.url.raw_path == b"/v1/journalists/a%2Fb%3Fc%23d"
+
+
+def test_signal_event_dto_parses_arbitrary_data_values() -> None:
+    payload = {
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "data": {
+            "url": "https://example.com/post",
+            "title": "Announcement",
+            "sourceChannel": "NEWS",
+            "amount": 42,
+            "score": 0.95,
+            "verified": True,
+            "tags": ["a", "b"],
+            "nested": {"city": "Austin"},
+            "optional": None,
+        },
+    }
+
+    event = SignalEventDto.model_validate(payload)
+
+    assert event.data == payload["data"]

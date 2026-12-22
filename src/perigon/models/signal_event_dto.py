@@ -35,7 +35,6 @@ from typing_extensions import Self
 from perigon.models.fillbot_metadata import FillbotMetadata
 from perigon.models.matched_entity_data import MatchedEntityData
 from perigon.models.signal_article_partial_dto import SignalArticlePartialDto
-from perigon.models.x_post import XPost
 
 
 class SignalEventDto(BaseModel):
@@ -66,7 +65,7 @@ class SignalEventDto(BaseModel):
         description="Detected event category produced by the monitor.",
         alias="eventType",
     )
-    data: Optional[Dict[str, Dict[str, Any]]] = Field(
+    data: Optional[Dict[str, Any]] = Field(
         default=None,
         description="Structured event fields defined by the monitor's data schema. May also include standard source fields describing the event's primary source: url, pubDate, authorsByline, language, title, content (Mentions social posts only), and sourceChannel (NEWS, INSTAGRAM, LINKEDIN, PODCAST, REDDIT, TIKTOK, X, or YOUTUBE). These fields are not guaranteed; older events or events whose producer did not supply them may omit any of them.",
     )
@@ -105,7 +104,6 @@ class SignalEventDto(BaseModel):
         alias="fillbotStatus",
     )
     duplicate: Optional[StrictBool] = None
-    x_posts: Optional[List[XPost]] = Field(default=None, alias="xPosts")
     __properties: ClassVar[List[str]] = [
         "uuid",
         "createdAt",
@@ -122,7 +120,6 @@ class SignalEventDto(BaseModel):
         "fillbotLastRunAt",
         "fillbotStatus",
         "duplicate",
-        "xPosts",
     ]
 
     @field_validator("fillbot_status")
@@ -195,14 +192,6 @@ class SignalEventDto(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of fillbot_metadata
         if self.fillbot_metadata:
             _dict["fillbotMetadata"] = self.fillbot_metadata.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in x_posts (list)
-        _items = []
-        if self.x_posts:
-            for _item_x_posts in self.x_posts:
-                _items.append(
-                    _item_x_posts.to_dict() if _item_x_posts is not None else None
-                )
-            _dict["xPosts"] = _items
         # set to None if uuid (nullable) is None
         # and model_fields_set contains the field
         if self.uuid is None and "uuid" in self.model_fields_set:
@@ -290,11 +279,6 @@ class SignalEventDto(BaseModel):
         if self.duplicate is None and "duplicate" in self.model_fields_set:
             _dict["duplicate"] = None
 
-        # set to None if x_posts (nullable) is None
-        # and model_fields_set contains the field
-        if self.x_posts is None and "x_posts" in self.model_fields_set:
-            _dict["xPosts"] = None
-
         return _dict
 
     @classmethod
@@ -334,9 +318,6 @@ class SignalEventDto(BaseModel):
                 "fillbotLastRunAt": obj.get("fillbotLastRunAt"),
                 "fillbotStatus": obj.get("fillbotStatus"),
                 "duplicate": obj.get("duplicate"),
-                "xPosts": [XPost.from_dict(_item) for _item in obj["xPosts"]]
-                if obj.get("xPosts") is not None
-                else None,
             }
         )
         return _obj

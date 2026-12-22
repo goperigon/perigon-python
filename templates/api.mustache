@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, Mapping, Optional
+from urllib.parse import quote
 
 {{#packageName}}
 from {{packageName}}.api_client import ApiClient, AsyncApiClient, bind_client
@@ -31,7 +32,7 @@ def _format_query_value(value: Any) -> str:
     if isinstance(value, datetime):
         if value.tzinfo is not None:
             value = value.astimezone(timezone.utc)
-        return value.strftime("%Y-%m-%dT%H:%M:%S")
+        return value.strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(value, bool):
         return "true" if value else "false"
     return str(value)
@@ -40,7 +41,7 @@ def _format_query_value(value: Any) -> str:
 def _normalise_query(params: Mapping[str, Any]) -> Dict[str, Any]:
     """
     • Convert Enum to its value
-    • Format datetime as YYYY-MM-DDTHH:MM:SS in UTC, without an offset
+    • Format datetime as YYYY-MM-DDTHH:MM:SSZ in UTC
     • Format bool as true/false
     • Keep list/tuple/set as a list so the key is repeated
     • Skip None values and empty collections
@@ -131,7 +132,7 @@ class {{classname}}:
         
         {{#pathParams}}
         # Replace path parameters
-        path = path.format({{{baseName}}}=str({{paramName}}))
+        path = path.format({{{baseName}}}=quote(str({{paramName}}), safe=""))
         {{/pathParams}}
 
         # --- build query dict on the fly ---
@@ -220,7 +221,7 @@ class Async{{classname}}:
 
         {{#pathParams}}
         # Replace path parameters
-        path = path.format({{{baseName}}}=str({{paramName}}))
+        path = path.format({{{baseName}}}=quote(str({{paramName}}), safe=""))
         {{/pathParams}}
 
         params: Dict[str, Any] = {}

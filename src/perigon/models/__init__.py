@@ -216,6 +216,3 @@ from perigon.models.wikipedia_search_filter import WikipediaSearchFilter
 from perigon.models.wikipedia_search_params import WikipediaSearchParams
 from perigon.models.wikipedia_search_result import WikipediaSearchResult
 from perigon.models.wikipedia_vector_search_result import WikipediaVectorSearchResult
-from perigon.models.x_post import XPost
-from perigon.models.x_post_media import XPostMedia
-from perigon.models.x_post_media_item import XPostMediaItem

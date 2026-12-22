@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional
+from urllib.parse import quote
 from uuid import UUID
 
 from perigon.api_client import ApiClient, AsyncApiClient, bind_client
@@ -138,7 +139,7 @@ def _format_query_value(value: Any) -> str:
     if isinstance(value, datetime):
         if value.tzinfo is not None:
             value = value.astimezone(timezone.utc)
-        return value.strftime("%Y-%m-%dT%H:%M:%S")
+        return value.strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(value, bool):
         return "true" if value else "false"
     return str(value)
@@ -147,7 +148,7 @@ def _format_query_value(value: Any) -> str:
 def _normalise_query(params: Mapping[str, Any]) -> Dict[str, Any]:
     """
     • Convert Enum to its value
-    • Format datetime as YYYY-MM-DDTHH:MM:SS in UTC, without an offset
+    • Format datetime as YYYY-MM-DDTHH:MM:SSZ in UTC
     • Format bool as true/false
     • Keep list/tuple/set as a list so the key is repeated
     • Skip None values and empty collections
@@ -225,7 +226,7 @@ class V1Api:
         path = PATH_ACTIVATE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -250,7 +251,7 @@ class V1Api:
         path = PATH_ARCHIVE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -391,7 +392,7 @@ class V1Api:
         path = PATH_DELETE_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -416,7 +417,7 @@ class V1Api:
         path = PATH_DELETE_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -441,7 +442,7 @@ class V1Api:
         path = PATH_DELETE_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -466,7 +467,7 @@ class V1Api:
         path = PATH_GET_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -491,7 +492,7 @@ class V1Api:
         path = PATH_GET_JOURNALIST_BY_ID
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -606,7 +607,7 @@ class V1Api:
         path = PATH_GET_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -631,7 +632,7 @@ class V1Api:
         path = PATH_GET_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -896,7 +897,7 @@ class V1Api:
         path = PATH_GET_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -1037,7 +1038,7 @@ class V1Api:
         path = PATH_LIST_MONITOR_EVENTS_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -1099,7 +1100,7 @@ class V1Api:
         path = PATH_LIST_MONITOR_NEWSLETTERS_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -1159,7 +1160,7 @@ class V1Api:
         path = PATH_LIST_MONITOR_SUMMARIES_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -1363,7 +1364,7 @@ class V1Api:
         path = PATH_PAUSE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -3454,7 +3455,7 @@ class V1Api:
         path = PATH_UPDATE_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -3487,7 +3488,7 @@ class V1Api:
         path = PATH_UPDATE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -3520,7 +3521,7 @@ class V1Api:
         path = PATH_UPDATE_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -3553,7 +3554,7 @@ class V1Api:
         path = PATH_UPDATE_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         # --- build query dict on the fly ---
         params: Dict[str, Any] = {}
@@ -3674,7 +3675,7 @@ class AsyncV1Api:
         path = PATH_ACTIVATE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3698,7 +3699,7 @@ class AsyncV1Api:
         path = PATH_ARCHIVE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3834,7 +3835,7 @@ class AsyncV1Api:
         path = PATH_DELETE_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3858,7 +3859,7 @@ class AsyncV1Api:
         path = PATH_DELETE_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3882,7 +3883,7 @@ class AsyncV1Api:
         path = PATH_DELETE_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3906,7 +3907,7 @@ class AsyncV1Api:
         path = PATH_GET_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -3930,7 +3931,7 @@ class AsyncV1Api:
         path = PATH_GET_JOURNALIST_BY_ID
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -4041,7 +4042,7 @@ class AsyncV1Api:
         path = PATH_GET_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -4065,7 +4066,7 @@ class AsyncV1Api:
         path = PATH_GET_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -4327,7 +4328,7 @@ class AsyncV1Api:
         path = PATH_GET_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -4465,7 +4466,7 @@ class AsyncV1Api:
         path = PATH_LIST_MONITOR_EVENTS_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         if event_type is not None:
@@ -4526,7 +4527,7 @@ class AsyncV1Api:
         path = PATH_LIST_MONITOR_NEWSLETTERS_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         if title is not None:
@@ -4585,7 +4586,7 @@ class AsyncV1Api:
         path = PATH_LIST_MONITOR_SUMMARIES_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         if var_from is not None:
@@ -4785,7 +4786,7 @@ class AsyncV1Api:
         path = PATH_PAUSE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -6857,7 +6858,7 @@ class AsyncV1Api:
         path = PATH_UPDATE_CONTACT_POINT
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -6889,7 +6890,7 @@ class AsyncV1Api:
         path = PATH_UPDATE_MONITOR_API
 
         # Replace path parameters
-        path = path.format(uuid=str(uuid))
+        path = path.format(uuid=quote(str(uuid), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -6921,7 +6922,7 @@ class AsyncV1Api:
         path = PATH_UPDATE_SOURCE_GROUP
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
@@ -6953,7 +6954,7 @@ class AsyncV1Api:
         path = PATH_UPDATE_WATCHLIST
 
         # Replace path parameters
-        path = path.format(id=str(id))
+        path = path.format(id=quote(str(id), safe=""))
 
         params: Dict[str, Any] = {}
         params = _normalise_query(params)
